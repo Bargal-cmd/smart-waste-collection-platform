@@ -1,64 +1,109 @@
 package com.smartwaste.vehicle.controller;
 
+import com.smartwaste.vehicle.config.MessageProperties;
+import com.smartwaste.vehicle.dto.ApiResponse;
+import com.smartwaste.vehicle.dto.request.VehicleRequest;
+import com.smartwaste.vehicle.dto.response.VehicleResponse;
+import com.smartwaste.vehicle.service.VehicleService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.smartwaste.vehicle.entity.Vehicle;
-
-import com.smartwaste.vehicle.service.VehicleService;
-
-import org.springframework.web.bind.annotation.RequestBody;
-
 @RestController
+@RequestMapping("/api/v1/vehicles")
 public class VehicleController {
 
+    private final VehicleService vehicleService;
+    private final MessageProperties messageProperties;
 
-
- 
-	@Autowired
-    private	VehicleService vehiService;
-
-
-
-	@PostMapping("/vehicles")
-	public ResponseEntity<Vehicle> createVehicle(@RequestBody Vehicle vehicle) {
-
-	    System.out.println("Vehicle = " + vehicle);
-	    System.out.println("Vehicle Number = " + vehicle.getVehicleNumber());
-	    System.out.println("Vehicle Type = " + vehicle.getVehicleType());
-	    System.out.println("Status = " + vehicle.getStatus());
-
-	    Vehicle savedVehicle = vehiService.createVihicle(vehicle);
-
-	    return ResponseEntity.status(HttpStatus.CREATED).body(savedVehicle);
-	}
-    @GetMapping("/vehicles")
-    public ResponseEntity<List<Vehicle>> getAllvehicle(){
-    	return new ResponseEntity<List<Vehicle>>( vehiService.getAllVehicle(),HttpStatus.OK);
-    }
-    @PutMapping("/vehicle/{id}")
-    public ResponseEntity<Vehicle> updateVehicleById( @PathVariable UUID id,@RequestBody Vehicle vehi){
-    	return new ResponseEntity<Vehicle>(vehiService.updateVehicle(id, vehi),HttpStatus.ACCEPTED);
-    	
-    }
-    @DeleteMapping("/vehicle/{id}")
-    public ResponseEntity<String> deleteVehicle(@PathVariable UUID id){
-    	if(vehiService.getVihicleById(id)==null) {
-    		return new ResponseEntity<String>( "Not exists",HttpStatus.NOT_FOUND);
-    	}
-    	vehiService.deleteVehicle(id);
-    	return new ResponseEntity<String>(HttpStatus.OK);
+    public VehicleController(VehicleService vehicleService,
+                             MessageProperties messageProperties) {
+        this.vehicleService = vehicleService;
+        this.messageProperties = messageProperties;
     }
 
+    @PostMapping
+    public ResponseEntity<ApiResponse<VehicleResponse>> createVehicle(
+            @Valid @RequestBody VehicleRequest request) {
+
+        VehicleResponse vehicle = vehicleService.createVehicle(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                ApiResponse.<VehicleResponse>builder()
+                        .status(HttpStatus.CREATED.value())
+                        .message(messageProperties.getVehicleCreated())
+                        .data(vehicle)
+                        .timestamp(LocalDateTime.now().toString())
+                        .build()
+        );
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<VehicleResponse>> getVehicleById(
+            @PathVariable UUID id) {
+
+        VehicleResponse vehicle = vehicleService.getVehicleById(id);
+
+        return ResponseEntity.ok(
+                ApiResponse.<VehicleResponse>builder()
+                        .status(HttpStatus.OK.value())
+                        .message(messageProperties.getVehicleFound())
+                        .data(vehicle)
+                        .timestamp(LocalDateTime.now().toString())
+                        .build()
+        );
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<VehicleResponse>>> getAllVehicles() {
+
+        List<VehicleResponse> vehicles = vehicleService.getAllVehicles();
+
+        return ResponseEntity.ok(
+                ApiResponse.<List<VehicleResponse>>builder()
+                        .status(HttpStatus.OK.value())
+                        .message(messageProperties.getVehicleList())
+                        .data(vehicles)
+                        .timestamp(LocalDateTime.now().toString())
+                        .build()
+        );
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<VehicleResponse>> updateVehicle(
+            @PathVariable UUID id,
+            @Valid @RequestBody VehicleRequest request) {
+
+        VehicleResponse vehicle = vehicleService.updateVehicle(id, request);
+
+        return ResponseEntity.ok(
+                ApiResponse.<VehicleResponse>builder()
+                        .status(HttpStatus.OK.value())
+                        .message(messageProperties.getVehicleUpdated())
+                        .data(vehicle)
+                        .timestamp(LocalDateTime.now().toString())
+                        .build()
+        );
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Object>> deleteVehicle(
+            @PathVariable UUID id) {
+
+        vehicleService.deleteVehicle(id);
+
+        return ResponseEntity.ok(
+                ApiResponse.builder()
+                        .status(HttpStatus.OK.value())
+                        .message(messageProperties.getVehicleDeleted())
+                        .data(null)
+                        .timestamp(LocalDateTime.now().toString())
+                        .build()
+        );
+    }
 }

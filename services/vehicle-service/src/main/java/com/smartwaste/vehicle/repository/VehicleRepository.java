@@ -13,6 +13,7 @@ import com.smartwaste.vehicle.entity.Vehicle;
 
 public interface VehicleRepository extends JpaRepository<Vehicle,UUID> {
 	Vehicle findByVehicleNumber(String vehicleNumber);
+	 boolean existsByVehicleNumber(String vehicleNumber);
 	
 	
 
