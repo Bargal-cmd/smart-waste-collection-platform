@@ -1,6 +1,8 @@
 server:
   port: 8081	
 spring:
+  application:
+    name: my-core-service
   datasource:
     url: jdbc:postgresql://localhost:5432/vehicle_db
     username: postgres
@@ -36,11 +38,10 @@ spring:
       auto-offset-reset: earliest
     properties:
       spring.json.trusted.package: "*"
-			enable.idempotence: true
-		  delivery.timeout.ms: 120000
-		  request.timeout.ms: 30000
+      enable.idempotence: true
+      delivery.timeout.ms: 120000
+      request.timeout.ms: 30000
       retry.backoff.ms: 1000
-
 management:
   endpoints:
     web:
