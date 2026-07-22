@@ -2,7 +2,7 @@ server:
   port: 8081	
 spring:
   application:
-    name: my-core-service
+    name: vehicle-service
   datasource:
     url: jdbc:postgresql://localhost:5432/vehicle_db
     username: postgres
