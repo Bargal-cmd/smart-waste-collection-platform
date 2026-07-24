@@ -1,0 +1,33 @@
+package com.smartwaste.common.kafka.enums;
+
+public enum EventType {
+
+    // Driver Events
+    DRIVER_CREATED,
+    DRIVER_UPDATED,
+    DRIVER_DELETED,
+    LICENSE_UPDATED,
+
+    // Vehicle Events
+    VEHICLE_CREATED,
+    VEHICLE_UPDATED,
+    VEHICLE_STATUS_CHANGED,
+    VEHICLE_DELETED,
+
+    // Assignment Events
+    ASSIGNED,
+    UNASSIGNED,
+
+    // Route Events
+    ROUTE_CREATED,
+    ROUTE_UPDATED,
+    ROUTE_DELETED,
+
+    // Vehicle Location
+    LOCATION_UPDATED,
+
+    // Notification Events
+    NOTIFICATION_CREATED,
+    NOTIFICATION_SENT,
+    NOTIFICATION_FAILED
+}

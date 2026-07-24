@@ -1,0 +1,14 @@
+com\smartwaste\common\kafka\config\KafkaConsumerConfig.class
+com\smartwaste\common\kafka\enums\EventType.class
+com\smartwaste\common\kafka\config\KafkaTopicConfig.class
+com\smartwaste\common\kafka\config\KafkaProducerConfig.class
+com\smartwaste\common\kafka\event\AssignmentEvent$AssignmentEventBuilder.class
+com\smartwaste\common\kafka\event\DriverEvent$DriverEventBuilder.class
+com\smartwaste\common\kafka\producer\BaseKafkaProducer.class
+com\smartwaste\common\kafka\event\AssignmentEvent.class
+com\smartwaste\common\kafka\event\DriverEvent.class
+com\smartwaste\common\kafka\event\VehicleLocationEvent$VehicleLocationEventBuilder.class
+com\smartwaste\common\kafka\constants\KafkaTopics.class
+com\smartwaste\common\kafka\event\VehicleEvent$VehicleEventBuilder.class
+com\smartwaste\common\kafka\event\VehicleEvent.class
+com\smartwaste\common\kafka\event\VehicleLocationEvent.class
