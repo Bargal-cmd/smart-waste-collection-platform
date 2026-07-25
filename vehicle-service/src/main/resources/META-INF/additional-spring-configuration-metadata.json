@@ -1,0 +1,57 @@
+{"properties": [
+  {
+    "name": "spring.datasource.url",
+    "type": "java.lang.String",
+    "description": "A description for 'spring.datasource.url'"
+  },
+  {
+    "name": "spring.datasource.username",
+    "type": "java.lang.String",
+    "description": "A description for 'spring.datasource.username'"
+  },
+  {
+    "name": "spring.jpa.hibernate.ddl-auto",
+    "type": "java.lang.String",
+    "description": "A description for 'spring.jpa.hibernate.ddl-auto'"
+  },
+  {
+    "name": "app.messages.vehicle-created",
+    "type": "java.lang.String",
+    "description": "A description for 'app.messages.vehicle-created'"
+  },
+  {
+    "name": "app.messages.vehicle-updated",
+    "type": "java.lang.String",
+    "description": "A description for 'app.messages.vehicle-updated'"
+  },
+  {
+    "name": "app.messages.vehicle-not-found",
+    "type": "java.lang.String",
+    "description": "A description for 'app.messages.vehicle-not-found'"
+  },
+  {
+    "name": "spring.kafka.producer.value-serializer",
+    "type": "java.lang.String",
+    "description": "A description for 'spring.kafka.producer.value-serializer'"
+  }
+]}{
+    "name": "spring.kafka.producer.value-serializer",
+    "type": "java.lang.String",
+    "description": "A description for 'spring.kafka.producer.value-serializer'"
+  }
+]}{
+    "name": "spring.kafka.producer.value-serializer",
+    "type": "java.lang.String",
+    "description": "A description for 'spring.kafka.producer.value-serializer'"
+  }
+]}{
+    "name": "spring.kafka.producer.key-serializer",
+    "type": "java.lang.String",
+    "description": "A description for 'spring.kafka.producer.key-serializer'"
+  }
+]}{
+    "name": "spring.kafka.bootstrap-servers",
+    "type": "java.lang.String",
+    "description": "A description for 'spring.kafka.bootstrap-servers'"
+  }
+]}
