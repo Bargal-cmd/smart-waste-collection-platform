@@ -1,12 +1,14 @@
 package com.smartwaste.vehicle.config;
 
-import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Configuration;
 
-@Data
-@Component
+import lombok.Getter;
+import lombok.Setter;
+@Configuration
 @ConfigurationProperties(prefix = "app.messages")
+@Getter
+@Setter
 public class MessageProperties {
 
     private String vehicleCreated;

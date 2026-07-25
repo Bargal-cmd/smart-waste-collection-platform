@@ -3,9 +3,9 @@ package com.smartwaste.vehicle.service.impl;
 import com.smartwaste.vehicle.dto.request.VehicleLocationRequest;
 import com.smartwaste.vehicle.dto.response.VehicleLocationResponse;
 import com.smartwaste.vehicle.entity.VehicleLocation;
-import com.smartwaste.vehicle.event.VehicleLocationUpdatedEvent;
+
 import com.smartwaste.vehicle.exception.ResourceNotFoundException;
-import com.smartwaste.vehicle.kafka.VehicleLocationProducer;
+import com.smartwaste.vehicle.kafka.producer.VehicleLocationProducer;
 import com.smartwaste.vehicle.mapper.VehicleLocationMapper;
 import com.smartwaste.vehicle.repository.VehicleLocationRepository;
 import com.smartwaste.vehicle.repository.VehicleRepository;
@@ -18,6 +18,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import com.smartwaste.common.kafka.event.VehicleLocationEvent;
+
 
 @Service
 @RequiredArgsConstructor
@@ -41,18 +44,18 @@ public class VehicleLocationServiceImpl implements VehicleLocationService {
         VehicleLocation savedEntity = vehicleLocationRepository.save(entity);
 
         // Create Kafka Event
-        VehicleLocationUpdatedEvent event = VehicleLocationUpdatedEvent.builder()
+    
+        VehicleLocationEvent event = VehicleLocationEvent.builder()
                 .vehicleId(savedEntity.getVehicleId())
+                .driverId(null) // ya savedEntity.getDriverId() agar entity me available hai
                 .latitude(savedEntity.getLatitude())
                 .longitude(savedEntity.getLongitude())
                 .speed(savedEntity.getSpeed())
                 .heading(savedEntity.getHeading())
-                .recordedAt(savedEntity.getRecordedAt())
+                .locationTime(savedEntity.getRecordedAt())
                 .build();
 
-        // Publish Event
-        vehicleLocationProducer.publishLocationUpdate(event);
-
+        vehicleLocationProducer.publish(event);
         // Return Response
         return vehicleLocationMapper.toResponse(savedEntity);
     }

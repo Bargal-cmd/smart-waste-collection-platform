@@ -1,43 +1,28 @@
-package com.smartwaste.vehicle.kafka;
 
+package com.smartwaste.vehicle.kafka.producer;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
-import com.smartwaste.vehicle.event.VehicleLocationUpdatedEvent;
+import com.smartwaste.common.kafka.constants.KafkaTopics;
+import com.smartwaste.common.kafka.event.VehicleLocationEvent;
+import com.smartwaste.common.kafka.producer.BaseKafkaProducer;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 @Service
-@RequiredArgsConstructor
-@Slf4j
-public class VehicleLocationProducer {
+public class VehicleLocationProducer extends BaseKafkaProducer<VehicleLocationEvent> {
 
-    private static final String TOPIC = "vehicle-location-updated";
+    public VehicleLocationProducer(KafkaTemplate<String, Object> kafkaTemplate) {
+        super(kafkaTemplate);
+    }
 
-    private final KafkaTemplate<String, VehicleLocationUpdatedEvent> kafkaTemplate;
+    public void publish(VehicleLocationEvent event) {
 
-    public void publishLocationUpdate(VehicleLocationUpdatedEvent event) {
+        String key = event.getVehicleId() != null
+                ? event.getVehicleId().toString()
+                : null;
 
-        log.info("Publishing location update for Vehicle ID: {}", event.getVehicleId());
-
-        kafkaTemplate.send(TOPIC, event.getVehicleId().toString(), event)
-                .whenComplete((result, ex) -> {
-
-                    if (ex == null) {
-                        log.info(
-                                "Location published successfully. Topic={}, Partition={}, Offset={}",
-                                result.getRecordMetadata().topic(),
-                                result.getRecordMetadata().partition(),
-                                result.getRecordMetadata().offset()
-                        );
-                    } else {
-                        log.error(
-                                "Failed to publish location update for Vehicle ID: {}",
-                                event.getVehicleId(),
-                                ex
-                        );
-                    }
-
-                });
+        publish(
+                KafkaTopics.VEHICLE_LOCATION,
+                key,
+                event);
     }
 }

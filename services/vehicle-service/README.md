@@ -1,62 +1,123 @@
 # 🚛 Vehicle Service
 
-Vehicle Service is a Spring Boot microservice of the **Smart Waste Management Platform**. It is responsible for managing waste collection vehicles, storing live GPS locations, and publishing real-time location updates to Apache Kafka.
+<div align="center">
+
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.x-brightgreen)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-blue)
+![Kafka](https://img.shields.io/badge/Apache-Kafka-black)
+![Flyway](https://img.shields.io/badge/Flyway-Database%20Migration-red)
+![Swagger](https://img.shields.io/badge/OpenAPI-Swagger-green)
+
+**Vehicle Management Microservice for Smart Waste Management Platform**
+
+</div>
+
+---
+
+# Table of Contents
+
+- Overview
+- Features
+- Technology Stack
+- Architecture
+- Responsibilities
+- Project Structure
+- Database Design
+- REST APIs
+- Kafka Integration
+- Validation
+- Exception Handling
+- Configuration
+- Running the Service
+- Swagger Documentation
+- Health Check
+- Future Enhancements
+
+---
+
+# Overview
+
+Vehicle Service is responsible for managing all waste collection vehicles in the Smart Waste Management Platform.
+
+This microservice provides APIs to create, update, retrieve, and delete vehicle information. It also publishes Kafka events whenever a vehicle is created, updated, deleted, or its status changes so that other services remain synchronized.
+
+The service follows an event-driven microservices architecture and communicates asynchronously with other services through Apache Kafka.
 
 ---
 
 # Features
 
-## Vehicle Management
-
 - Create Vehicle
 - Update Vehicle
+- Delete Vehicle
 - Get Vehicle by ID
 - Get All Vehicles
-- Delete Vehicle
+- Vehicle Status Management
+- Kafka Event Publishing
+- PostgreSQL Persistence
+- Flyway Database Migration
+- Swagger API Documentation
+- Health Monitoring using Spring Boot Actuator
 
 ---
 
-## Vehicle Location Tracking
+# Technology Stack
 
-- Save Vehicle Location
-- Get Current Vehicle Location
-- Get Vehicle Location History
+| Technology | Version |
+|------------|----------|
+| Java | 21 |
+| Spring Boot | 4.x |
+| Spring Data JPA | Latest |
+| PostgreSQL | 17 |
+| Flyway | Latest |
+| Apache Kafka | Latest |
+| Maven | 3.9+ |
+| Swagger / OpenAPI | Latest |
+| Lombok | Latest |
 
 ---
 
-## Event Streaming
+# Responsibilities
 
-Whenever a new vehicle location is saved, the service publishes a Kafka event to:
+The Vehicle Service is responsible for:
+
+- Managing vehicle information
+- Tracking vehicle status
+- Maintaining driver association
+- Publishing vehicle events
+- Providing REST APIs
+- Persisting vehicle data
+
+It is **not responsible** for:
+
+- Driver Management
+- Route Planning
+- Notification Delivery
+- Authentication
+- Assignment Logic
+
+---
+
+# Architecture
 
 ```
-vehicle-location-updated
+                Client
+                   │
+                   ▼
+            API Gateway
+                   │
+                   ▼
+          Vehicle Service
+           │           │
+           │           │
+           ▼           ▼
+     PostgreSQL      Kafka
+                        │
+                        ▼
+     Notification Service
+     Driver Assignment Service
 ```
-
-This event can be consumed by:
-
-- Tracking Service
-- Notification Service
-- Analytics Service
-
----
-
-# Tech Stack
-
-- Java 21
-- Spring Boot
-- Spring Web
-- Spring Data JPA
-- Hibernate ORM
-- PostgreSQL
-- Flyway
-- Spring Validation
-- Lombok
-- Spring Kafka
-- Spring Security
-- Spring Boot Actuator
-- Swagger / OpenAPI
-- Docker
-- Apache Kafka
 
 ---
 
@@ -66,132 +127,227 @@ This event can be consumed by:
 vehicle-service
 │
 ├── config
-├── constant
 ├── controller
 ├── dto
-│   ├── request
-│   └── response
 ├── entity
-├── event
 ├── exception
 ├── kafka
+│   ├── producer
+│   └── mapper
 ├── mapper
 ├── repository
 ├── service
 │   └── impl
-└── validation
+├── validation
+└── VehicleServiceApplication.java
 ```
 
 ---
 
-# Database
+# Database Design
 
-PostgreSQL
+## Table : vehicle
 
-Tables
+| Column | Type |
+|---------|------|
+| id | UUID |
+| vehicle_number | VARCHAR |
+| vehicle_type | VARCHAR |
+| vehicle_status | VARCHAR |
+| driver_id | UUID |
+| created_at | TIMESTAMP |
+| updated_at | TIMESTAMP |
 
-- vehicle
-- vehicle_locations
+---
 
-Database migration is managed using Flyway.
+# Vehicle Status
+
+Supported statuses
+
+- AVAILABLE
+- ACTIVE
+- INACTIVE
+- MAINTENANCE
+- ON_ROUTE
 
 ---
 
 # REST APIs
 
-## Vehicle APIs
+## Create Vehicle
 
-| Method | Endpoint |
-|----------|---------------------------|
-| POST | /api/v1/vehicles |
-| GET | /api/v1/vehicles |
-| GET | /api/v1/vehicles/{id} |
-| PUT | /api/v1/vehicles/{id} |
-| DELETE | /api/v1/vehicles/{id} |
+POST
+
+```
+/api/v1/vehicles
+```
 
 ---
 
-## Vehicle Location APIs
+## Get Vehicle
 
-| Method | Endpoint |
-|----------|-----------------------------------------------|
-| POST | /api/v1/vehicle-locations |
-| GET | /api/v1/vehicle-locations/{vehicleId} |
-| GET | /api/v1/vehicle-locations/{vehicleId}/history |
+GET
+
+```
+/api/v1/vehicles/{id}
+```
 
 ---
 
-# Kafka
+## Get All Vehicles
 
-## Producer Topic
+GET
 
 ```
-vehicle-location-updated
+/api/v1/vehicles
 ```
 
-Published Event
+---
 
-```json
-{
-  "vehicleId": "53ad4299-9a12-493d-a860-7828912950f2",
-  "latitude": 18.5204,
-  "longitude": 73.8567,
-  "speed": 35.5,
-  "heading": 90.0,
-  "recordedAt": "2026-07-22T16:33:59"
-}
+## Update Vehicle
+
+PUT
+
+```
+/api/v1/vehicles/{id}
+```
+
+---
+
+## Delete Vehicle
+
+DELETE
+
+```
+/api/v1/vehicles/{id}
+```
+
+---
+
+# Kafka Integration
+
+Vehicle Service acts as a **Kafka Producer**.
+
+Published Topic
+
+```
+vehicle-events
+```
+
+Published Events
+
+- VEHICLE_CREATED
+- VEHICLE_UPDATED
+- VEHICLE_DELETED
+- VEHICLE_STATUS_CHANGED
+
+Consumers include
+
+- Notification Service
+- Driver Assignment Service
+
+---
+
+# Event Flow
+
+```
+Vehicle Created
+        │
+        ▼
+Vehicle Service
+        │
+        ▼
+Kafka
+(vehicle-events)
+        │
+ ┌──────┴────────┐
+ ▼               ▼
+Notification   Driver Assignment
+Service        Service
+```
+
+---
+
+# Validation
+
+Vehicle Number
+
+- Required
+- Unique
+
+Vehicle Type
+
+- Required
+
+Vehicle Status
+
+- Required
+
+Driver ID
+
+- Optional
+
+---
+
+# Exception Handling
+
+Global Exception Handler
+
+Common Exceptions
+
+- Vehicle Not Found
+- Duplicate Vehicle Number
+- Validation Failed
+- Database Exception
+
+---
+
+# Configuration
+
+application.yml
+
+```
+spring:
+  datasource:
+    url:
+    username:
+    password:
+
+  kafka:
+    bootstrap-servers:
+
+  flyway:
+    enabled: true
 ```
 
 ---
 
 # Running the Service
 
-## Clone Repository
+Clone the repository
 
 ```bash
 git clone <repository-url>
 ```
 
----
-
-## Start PostgreSQL
-
-Make sure PostgreSQL is running.
-
----
-
-## Start Kafka
+Build
 
 ```bash
-docker compose up -d
+mvn clean install
 ```
 
-Verify topics
-
-```bash
-docker exec -it kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
-```
-
----
-
-## Run Application
+Run
 
 ```bash
 mvn spring-boot:run
 ```
 
-or
-
-```bash
-./mvnw spring-boot:run
-```
-
 ---
 
-# Swagger
+# Swagger Documentation
 
 ```
-http://localhost:8081/swagger-ui/index.html
+http://localhost:8082/swagger-ui/index.html
 ```
 
 ---
@@ -199,53 +355,48 @@ http://localhost:8081/swagger-ui/index.html
 # Health Check
 
 ```
-http://localhost:8081/actuator/health
+GET
+
+/actuator/health
+```
+
+Expected Response
+
+```json
+{
+  "status": "UP"
+}
 ```
 
 ---
 
-# Testing
+# Dependencies
 
-Vehicle APIs tested using:
-
-- Swagger UI
-- Postman
-
-Kafka tested using:
-
-```bash
-docker exec -it kafka /opt/kafka/bin/kafka-console-consumer.sh \
---bootstrap-server localhost:9092 \
---topic vehicle-location-updated \
---from-beginning
-```
-
-Successfully verified:
-
-- Vehicle CRUD
-- Vehicle Location CRUD
-- Kafka Event Publishing
-- Kafka Consumer
+- PostgreSQL
+- Apache Kafka
+- Common Kafka Module
+- Flyway
 
 ---
 
 # Future Enhancements
 
-- Driver Assignment
-- Route Management
-- Real-time Tracking Dashboard
-- Geofencing
+- GPS Tracking Integration
+- Vehicle Maintenance Scheduling
+- Fuel Consumption Tracking
+- Vehicle Capacity Management
 - Redis Caching
-- PostGIS Integration
-- Dead Letter Queue (DLQ)
-- Kafka Retry Mechanism
+- Audit Logging
+- Prometheus Metrics
+- Grafana Dashboard
 - Kubernetes Deployment
-- Prometheus & Grafana Monitoring
 
 ---
 
 # Author
 
-Rahul Bargal
-
 Smart Waste Management Platform
+
+Computer Engineering Project
+
+Event-Driven Microservices Architecture

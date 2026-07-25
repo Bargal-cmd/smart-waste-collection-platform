@@ -1,0 +1,34 @@
+package com.smartwaste.route.dto.request;
+
+import java.util.UUID;
+
+import com.smartwaste.route.enums.RouteStatus;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class UpdateRouteRequest {
+
+    @NotBlank(message = "Route name is required")
+    private String routeName;
+
+    @NotBlank(message = "Start location is required")
+    private String startLocation;
+
+    @NotBlank(message = "End location is required")
+    private String endLocation;
+
+    @NotNull(message = "Total distance is required")
+    private Double totalDistance;
+
+    @NotNull(message = "Estimated duration is required")
+    private Integer estimatedDuration;
+
+    private UUID assignedVehicleId;
+
+    @NotNull(message = "Status is required")
+    private RouteStatus status;
+
+}
