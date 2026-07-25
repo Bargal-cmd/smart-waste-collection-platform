@@ -18,4 +18,5 @@ public final class KafkaTopics {
     public static final String ROUTE_EVENTS = "route-events";
 
     public static final String NOTIFICATION_EVENTS = "notification-events";
+    
 }

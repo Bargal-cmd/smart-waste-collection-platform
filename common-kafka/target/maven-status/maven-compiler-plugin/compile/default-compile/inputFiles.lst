@@ -5,6 +5,7 @@ C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafk
 C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\enums\EventType.java
 C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\event\AssignmentEvent.java
 C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\event\DriverEvent.java
+C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\event\RouteEvent.java
 C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\event\VehicleEvent.java
 C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\event\VehicleLocationEvent.java
 C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\producer\BaseKafkaProducer.java

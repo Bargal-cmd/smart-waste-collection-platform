@@ -11,6 +11,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString
+@Data
 public class AssignmentEvent {
 
     private UUID assignmentId;
@@ -18,6 +20,8 @@ public class AssignmentEvent {
     private UUID driverId;
 
     private UUID vehicleId;
+
+    private String status;
 
     private EventType eventType;
 
