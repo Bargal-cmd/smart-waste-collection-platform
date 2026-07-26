@@ -1,15 +1,6 @@
 package com.smartwaste.vehicle.service.impl;
 
-import com.smartwaste.vehicle.dto.request.VehicleLocationRequest;
-import com.smartwaste.vehicle.dto.response.VehicleLocationResponse;
-import com.smartwaste.vehicle.entity.VehicleLocation;
 
-import com.smartwaste.vehicle.exception.ResourceNotFoundException;
-import com.smartwaste.vehicle.kafka.producer.VehicleLocationProducer;
-import com.smartwaste.vehicle.mapper.VehicleLocationMapper;
-import com.smartwaste.vehicle.repository.VehicleLocationRepository;
-import com.smartwaste.vehicle.repository.VehicleRepository;
-import com.smartwaste.vehicle.service.VehicleLocationService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +11,15 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.smartwaste.common.kafka.event.VehicleLocationEvent;
+import com.smartwaste.vehicle.dto.request.VehicleLocationRequest;
+import com.smartwaste.vehicle.dto.response.VehicleLocationResponse;
+import com.smartwaste.vehicle.entity.VehicleLocation;
+import com.smartwaste.vehicle.exception.ResourceNotFoundException;
+import com.smartwaste.vehicle.kafka.producer.VehicleLocationProducer;
+import com.smartwaste.vehicle.mapper.VehicleLocationMapper;
+import com.smartwaste.vehicle.repository.VehicleLocationRepository;
+import com.smartwaste.vehicle.repository.VehicleRepository;
+import com.smartwaste.vehicle.service.VehicleLocationService;
 
 
 @Service
@@ -47,12 +47,12 @@ public class VehicleLocationServiceImpl implements VehicleLocationService {
     
         VehicleLocationEvent event = VehicleLocationEvent.builder()
                 .vehicleId(savedEntity.getVehicleId())
-                .driverId(null) // ya savedEntity.getDriverId() agar entity me available hai
+              // ya savedEntity.getDriverId() agar entity me available hai
                 .latitude(savedEntity.getLatitude())
                 .longitude(savedEntity.getLongitude())
                 .speed(savedEntity.getSpeed())
                 .heading(savedEntity.getHeading())
-                .locationTime(savedEntity.getRecordedAt())
+  
                 .build();
 
         vehicleLocationProducer.publish(event);

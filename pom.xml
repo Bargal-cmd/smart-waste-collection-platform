@@ -26,6 +26,7 @@
     <module>common-kafka</module>
      <module>services/Notification-Service</module>
      <module>services/driver-assignment-service</module>
+     <module>services/tracking-service</module>
  </modules>
     <properties>
         <java.version>21</java.version>

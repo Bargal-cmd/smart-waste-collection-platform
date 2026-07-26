@@ -1,8 +1,9 @@
 package com.smartwaste.route.service.impl;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 import java.util.List;
+import java.util.UUID;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,8 +32,8 @@ public class RouteServiceImpl implements RouteService {
     private final RouteRepository repository;
     private final RouteMapper mapper;
     private final RouteEventProducer routeEventProducer;
-
     private final RouteEventMapper routeEventMapper;
+
     @Override
     public RouteResponse createRoute(CreateRouteRequest request) {
 
@@ -96,6 +97,7 @@ public class RouteServiceImpl implements RouteService {
         route.setUpdatedAt(LocalDateTime.now());
 
         Route updatedRoute = repository.save(route);
+
         routeEventProducer.publishRouteEvent(
                 routeEventMapper.toRouteEvent(updatedRoute, EventType.ROUTE_UPDATED));
 

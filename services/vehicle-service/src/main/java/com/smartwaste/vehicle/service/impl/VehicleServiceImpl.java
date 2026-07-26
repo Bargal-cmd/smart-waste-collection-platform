@@ -12,16 +12,15 @@ import org.springframework.stereotype.Service;
 import com.smartwaste.common.kafka.enums.EventType;
 import com.smartwaste.common.kafka.event.VehicleEvent;
 import com.smartwaste.vehicle.config.MessageProperties;
-import com.smartwaste.vehicle.dto.request.VehicleRequest;
-import com.smartwaste.vehicle.dto.response.VehicleResponse;
-import com.smartwaste.vehicle.entity.Vehicle;
-import com.smartwaste.vehicle.exception.DuplicateResourceException;
-import com.smartwaste.vehicle.exception.ResourceNotFoundException;
 import com.smartwaste.vehicle.kafka.producer.VehicleEventProducer;
 import com.smartwaste.vehicle.mapper.VehicleMapper;
 import com.smartwaste.vehicle.repository.VehicleRepository;
 import com.smartwaste.vehicle.service.VehicleService;
-
+import com.smartwaste.vehicle.dto.response.VehicleResponse;
+import com.smartwaste.vehicle.entity.Vehicle;
+import com.smartwaste.vehicle.exception.DuplicateResourceException;
+import com.smartwaste.vehicle.exception.ResourceNotFoundException;
+import com.smartwaste.vehicle.dto.request.VehicleRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
