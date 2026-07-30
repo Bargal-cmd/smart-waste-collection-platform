@@ -1,8 +1,10 @@
 server:
-  port: 8081	
+  port: 8081
+
 spring:
   application:
     name: vehicle-service
+
   datasource:
     url: jdbc:postgresql://localhost:5432/vehicle_db
     username: postgres
@@ -32,7 +34,6 @@ spring:
       acks: all
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-
     consumer:
       group-id: vehicle-group
       auto-offset-reset: earliest
@@ -42,6 +43,13 @@ spring:
       delivery.timeout.ms: 120000
       request.timeout.ms: 30000
       retry.backoff.ms: 1000
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://localhost:9443/oauth2/token
+          jwk-set-uri: https://localhost:9443/oauth2/jwks
 management:
   endpoints:
     web:
@@ -61,3 +69,5 @@ app:
     vehicle-list: Vehicles retrieved successfully.
     vehicle-not-found: "Vehicle not found with id: %s"
     vehicle-duplicate: Vehicle with this number already exists.
+
+ 
