@@ -22,9 +22,18 @@ spring:
   kafka:
     bootstrap-servers: localhost:9092
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://localhost:9443/oauth2/token
+          jwk-set-uri: https://localhost:9443/oauth2/jwks
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
 
 management:
   endpoints:

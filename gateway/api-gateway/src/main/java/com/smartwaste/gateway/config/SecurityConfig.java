@@ -48,42 +48,91 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Swagger
-                        .requestMatchers(
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**",
-                                "/swagger-ui.html",
-                                "/actuator/health"
-                        ).permitAll()
+                	    // Public Endpoints
+                	    .requestMatchers("/actuator/**", "/swagger-ui/**", "/v3/api-docs/**")
+                	    .permitAll()
+                	    // ================= Driver API =================
+                	    .requestMatchers(HttpMethod.GET, "/api/v1/drivers/**")
+                	    .hasAuthority("SCOPE_driver.read")
 
-                        // Driver API
-                        .requestMatchers(HttpMethod.GET, "/api/v1/drivers/**")
-                        .hasAuthority("SCOPE_driver.read")
+                	    .requestMatchers(HttpMethod.POST, "/api/v1/drivers/**")
+                	    .hasAuthority("SCOPE_driver.write")
 
-                        .requestMatchers(HttpMethod.POST, "/api/v1/drivers/**")
-                        .hasAuthority("SCOPE_driver.write")
+                	    .requestMatchers(HttpMethod.PUT, "/api/v1/drivers/**")
+                	    .hasAuthority("SCOPE_driver.write")
 
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/drivers/**")
-                        .hasAuthority("SCOPE_driver.write")
+                	    .requestMatchers(HttpMethod.PATCH, "/api/v1/drivers/**")
+                	    .hasAuthority("SCOPE_driver.write")
 
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/drivers/**")
-                        .hasAuthority("SCOPE_driver.write")
-                        
-                        .requestMatchers(HttpMethod.GET, "/api/v1/vehicles/**")
-                        .hasAuthority("SCOPE_vehicle.read")
+                	    .requestMatchers(HttpMethod.DELETE, "/api/v1/drivers/**")
+                	    .hasAuthority("SCOPE_driver.write")
 
-	                    .requestMatchers(HttpMethod.POST, "/api/v1/vehicles/**")
-	                    .hasAuthority("SCOPE_vehicle.write")
-	
-	                    .requestMatchers(HttpMethod.PUT, "/api/v1/vehicles/**")
-	                    .hasAuthority("SCOPE_vehicle.write")
-	
-	                    .requestMatchers(HttpMethod.DELETE, "/api/v1/vehicles/**")
-	                    .hasAuthority("SCOPE_vehicle.write")
-                        // All other requests require authentication
-                        .anyRequest()
-                        .authenticated()
-                )
+                	    // ================= Vehicle API =================
+                	    .requestMatchers(HttpMethod.GET, "/api/v1/vehicles/**")
+                	    .hasAuthority("SCOPE_vehicle.read")
+
+                	    .requestMatchers(HttpMethod.POST, "/api/v1/vehicles/**")
+                	    .hasAuthority("SCOPE_vehicle.write")
+
+                	    .requestMatchers(HttpMethod.PUT, "/api/v1/vehicles/**")
+                	    .hasAuthority("SCOPE_vehicle.write")
+
+                	    .requestMatchers(HttpMethod.PATCH, "/api/v1/vehicles/**")
+                	    .hasAuthority("SCOPE_vehicle.write")
+
+                	    .requestMatchers(HttpMethod.DELETE, "/api/v1/vehicles/**")
+                	    .hasAuthority("SCOPE_vehicle.write")
+
+                	    // ================= Route API =================
+                	    .requestMatchers(HttpMethod.GET, "/api/v1/routes/**")
+                	    .hasAuthority("SCOPE_route.read")
+
+                	    .requestMatchers(HttpMethod.POST, "/api/v1/routes/**")
+                	    .hasAuthority("SCOPE_route.write")
+
+                	    .requestMatchers(HttpMethod.PUT, "/api/v1/routes/**")
+                	    .hasAuthority("SCOPE_route.write")
+
+                	    .requestMatchers(HttpMethod.PATCH, "/api/v1/routes/**")
+                	    .hasAuthority("SCOPE_route.write")
+
+                	    .requestMatchers(HttpMethod.DELETE, "/api/v1/routes/**")
+                	    .hasAuthority("SCOPE_route.write")
+
+                	    // ================= Tracking API =================
+                	    .requestMatchers(HttpMethod.GET, "/api/v1/tracking/**")
+                	    .hasAuthority("SCOPE_tracking.read")
+
+                	    .requestMatchers(HttpMethod.POST, "/api/v1/tracking/**")
+                	    .hasAuthority("SCOPE_tracking.write")
+
+                	    .requestMatchers(HttpMethod.PUT, "/api/v1/tracking/**")
+                	    .hasAuthority("SCOPE_tracking.write")
+
+                	    .requestMatchers(HttpMethod.PATCH, "/api/v1/tracking/**")
+                	    .hasAuthority("SCOPE_tracking.write")
+
+                	    .requestMatchers(HttpMethod.DELETE, "/api/v1/tracking/**")
+                	    .hasAuthority("SCOPE_tracking.write")
+
+                	    // ================= Assignment API =================
+                	    .requestMatchers(HttpMethod.GET, "/api/v1/assignments/**")
+                	    .hasAuthority("SCOPE_assignment.read")
+
+                	    .requestMatchers(HttpMethod.POST, "/api/v1/assignments/**")
+                	    .hasAuthority("SCOPE_assignment.write")
+
+                	    .requestMatchers(HttpMethod.PUT, "/api/v1/assignments/**")
+                	    .hasAuthority("SCOPE_assignment.write")
+
+                	    .requestMatchers(HttpMethod.PATCH, "/api/v1/assignments/**")
+                	    .hasAuthority("SCOPE_assignment.write")
+
+                	    .requestMatchers(HttpMethod.DELETE, "/api/v1/assignments/**")
+                	    .hasAuthority("SCOPE_assignment.write")
+                	    // Any Other Request
+                	    .anyRequest().authenticated()
+                	)
 
                 .oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(jwt -> jwt

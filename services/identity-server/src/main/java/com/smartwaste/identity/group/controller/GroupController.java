@@ -1,0 +1,80 @@
+package com.smartwaste.identity.group.controller;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import com.smartwaste.identity.group.dto.request.CreateGroupRequest;
+import com.smartwaste.identity.group.dto.response.GroupResponse;
+import com.smartwaste.identity.group.dto.response.PageResponse;
+import com.smartwaste.identity.group.service.GroupService;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/v1/groups")
+@RequiredArgsConstructor
+public class GroupController {
+
+    private final GroupService groupService;
+
+    @PostMapping
+    public ResponseEntity<GroupResponse> createGroup(
+            @Valid @RequestBody CreateGroupRequest request) {
+
+        return ResponseEntity.ok(groupService.createGroup(request));
+    }
+    @GetMapping
+    public ResponseEntity<PageResponse<GroupResponse>> getGroups(
+
+            @RequestParam(defaultValue = "0") int page,
+
+            @RequestParam(defaultValue = "10") int size){
+
+        return ResponseEntity.ok(
+
+                groupService.getGroups(page,size)
+
+        );
+
+    }
+    @GetMapping("/{id}")
+    public ResponseEntity<GroupResponse> getGroupById(
+
+            @PathVariable String id){
+
+        return ResponseEntity.ok(
+
+                groupService.getGroupById(id)
+
+        );
+
+    }
+    @PostMapping("/{groupId}/members/{userId}")
+    public ResponseEntity<String> addMember(
+            @PathVariable String groupId,
+            @PathVariable String userId) {
+
+        groupService.addMember(groupId, userId);
+
+        return ResponseEntity.ok("Member added successfully.");
+    }
+    @DeleteMapping("/{groupId}/members/{userId}")
+    public ResponseEntity<String> removeMember(
+            @PathVariable String groupId,
+            @PathVariable String userId){
+
+        groupService.removeMember(groupId,userId);
+
+        return ResponseEntity.ok("Member removed successfully.");
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteGroup(
+            @PathVariable String id){
+
+        groupService.deleteGroup(id);
+
+        return ResponseEntity.ok("Group deleted successfully.");
+    }
+    
+}

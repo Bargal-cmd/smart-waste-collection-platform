@@ -1,0 +1,33 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: identity-service
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://localhost:9443/oauth2/token
+          jwk-set-uri: https://localhost:9443/oauth2/jwks
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+
+wso2:
+   base-url: https://localhost:9443
+   scim-base-url: https://localhost:9443/scim2
+
+   client-id: q8lGe4bpAuxkhc91xwghLJu5u5oa
+   client-secret: cXDJgcNwWlz7zrKmJ1hNKQaaDpw754i9SXH_Kd_sGdwa
+   admin-username: admin
+   admin-password: admin
