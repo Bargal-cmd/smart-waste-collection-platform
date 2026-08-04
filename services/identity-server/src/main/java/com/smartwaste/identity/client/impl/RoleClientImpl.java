@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import com.smartwaste.identity.auth.service.TokenService;
 import com.smartwaste.identity.client.RoleClient;
 import com.smartwaste.identity.config.Wso2Properties;
 import com.smartwaste.identity.dto.response.RoleResponse;
@@ -20,7 +21,7 @@ import lombok.RequiredArgsConstructor;
 public class RoleClientImpl implements RoleClient {
 
     private final RestClient restClient;
-
+    private final TokenService tokenService;
     private final Wso2Properties
     properties;
 
@@ -29,9 +30,8 @@ public class RoleClientImpl implements RoleClient {
 
         ScimRolesResponse response = restClient.get()
                 .uri(properties.getScimBaseUrl() + "/v2/Roles")
-                .headers(headers -> headers.setBasicAuth(
-                        properties.getAdminUsername(),
-                        properties.getAdminPassword()))
+                .headers(headers -> headers.setBearerAuth(
+                        tokenService.getAccessToken()))
                 .retrieve()
                 .body(ScimRolesResponse.class);
 
@@ -57,9 +57,8 @@ public class RoleClientImpl implements RoleClient {
 
         ScimRolesResponse.Role role = restClient.get()
                 .uri(properties.getScimBaseUrl() + "/v2/Roles/" + id)
-                .headers(headers -> headers.setBasicAuth(
-                        properties.getAdminUsername(),
-                        properties.getAdminPassword()))
+                .headers(headers -> headers.setBearerAuth(
+                        tokenService.getAccessToken()))
                 .retrieve()
                 .body(ScimRolesResponse.Role.class);
 
@@ -100,11 +99,8 @@ public class RoleClientImpl implements RoleClient {
                 .uri(properties.getScimBaseUrl()
                         + "/v2/Roles/" + roleId)
 
-                .headers(headers -> headers.setBasicAuth(
-
-                        properties.getAdminUsername(),
-
-                        properties.getAdminPassword()))
+                .headers(headers -> headers.setBearerAuth(
+                        tokenService.getAccessToken()))
 
                 .body(request)
 
@@ -128,9 +124,8 @@ public class RoleClientImpl implements RoleClient {
 
         restClient.patch()
                 .uri(properties.getScimBaseUrl() + "/v2/Roles/" + roleId)
-                .headers(headers -> headers.setBasicAuth(
-                        properties.getAdminUsername(),
-                        properties.getAdminPassword()))
+                .headers(headers -> headers.setBearerAuth(
+                        tokenService.getAccessToken()))
                 .body(request)
                 .retrieve()
                 .toBodilessEntity();
@@ -140,9 +135,8 @@ public class RoleClientImpl implements RoleClient {
 
         ScimRolesResponse response = restClient.get()
                 .uri(properties.getScimBaseUrl() + "/v2/Roles")
-                .headers(headers -> headers.setBasicAuth(
-                        properties.getAdminUsername(),
-                        properties.getAdminPassword()))
+                .headers(headers -> headers.setBearerAuth(
+                        tokenService.getAccessToken()))
                 .retrieve()
                 .body(ScimRolesResponse.class);
 

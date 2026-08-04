@@ -7,6 +7,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import com.smartwaste.identity.auth.service.TokenService;
 import com.smartwaste.identity.config.Wso2Properties;
 import com.smartwaste.identity.group.client.GroupClient;
 import com.smartwaste.identity.group.dto.request.CreateGroupRequest;
@@ -26,6 +27,7 @@ public class GroupClientImpl implements GroupClient {
 
     private final RestClient restClient;
     private final Wso2Properties properties;
+    private final TokenService tokenService;
 
     @Override
     public GroupResponse createGroup(CreateGroupRequest request) {
@@ -38,9 +40,8 @@ public class GroupClientImpl implements GroupClient {
 
         ScimGroupResponse response = restClient.post()
                 .uri(properties.getScimBaseUrl() + "/Groups")
-                .headers(headers -> headers.setBasicAuth(
-                        properties.getAdminUsername(),
-                        properties.getAdminPassword()))
+                .headers(headers -> headers.setBearerAuth(
+                        tokenService.getAccessToken()))
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(scimRequest)
                 .retrieve()
@@ -67,9 +68,8 @@ public class GroupClientImpl implements GroupClient {
         ScimGroupsResponse response =
                 restClient.get()
                         .uri(url)
-                        .headers(headers -> headers.setBasicAuth(
-                                properties.getAdminUsername(),
-                                properties.getAdminPassword()))
+                        .headers(headers -> headers.setBearerAuth(
+                                tokenService.getAccessToken()))
                         .retrieve()
                         .body(ScimGroupsResponse.class);
 
@@ -107,9 +107,8 @@ public class GroupClientImpl implements GroupClient {
         ScimGroupsResponse.Group response =
                 restClient.get()
                         .uri(properties.getScimBaseUrl()+"/Groups/"+id)
-                        .headers(headers -> headers.setBasicAuth(
-                                properties.getAdminUsername(),
-                                properties.getAdminPassword()))
+                        .headers(headers -> headers.setBearerAuth(
+                                tokenService.getAccessToken()))
                         .retrieve()
                         .body(ScimGroupsResponse.Group.class);
 
@@ -149,9 +148,8 @@ public class GroupClientImpl implements GroupClient {
 
         restClient.patch()
                 .uri(properties.getScimBaseUrl() + "/Groups/" + groupId)
-                .headers(headers -> headers.setBasicAuth(
-                        properties.getAdminUsername(),
-                        properties.getAdminPassword()))
+                .headers(headers -> headers.setBearerAuth(
+                        tokenService.getAccessToken()))
                 .body(request)
                 .retrieve()
                 .toBodilessEntity();
@@ -174,9 +172,8 @@ public class GroupClientImpl implements GroupClient {
 
         restClient.patch()
                 .uri(properties.getScimBaseUrl()+"/Groups/"+groupId)
-                .headers(headers -> headers.setBasicAuth(
-                        properties.getAdminUsername(),
-                        properties.getAdminPassword()))
+                .headers(headers -> headers.setBearerAuth(
+                        tokenService.getAccessToken()))
                 .body(request)
                 .retrieve()
                 .toBodilessEntity();
@@ -186,9 +183,8 @@ public class GroupClientImpl implements GroupClient {
 
         restClient.delete()
                 .uri(properties.getScimBaseUrl()+"/Groups/"+id)
-                .headers(headers -> headers.setBasicAuth(
-                        properties.getAdminUsername(),
-                        properties.getAdminPassword()))
+                .headers(headers -> headers.setBearerAuth(
+                        tokenService.getAccessToken()))
                 .retrieve()
                 .toBodilessEntity();
     }

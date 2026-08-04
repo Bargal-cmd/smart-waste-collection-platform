@@ -5,6 +5,7 @@ import com.smartwaste.identity.dto.request.UpdateUserRequest;
 import com.smartwaste.identity.dto.response.CreateUserResponse;
 import com.smartwaste.identity.dto.response.PageResponse;
 import com.smartwaste.identity.dto.response.UserResponse;
+import com.smartwaste.identity.user.dto.request.ResetPasswordRequest;
 
 public interface UserService {
 
@@ -13,5 +14,6 @@ public interface UserService {
     UserResponse getUserById(String id);
     UserResponse updateUser(String id, UpdateUserRequest request);
     void deleteUser(String id);
+    void resetPassword(String id, ResetPasswordRequest request);
 
 }

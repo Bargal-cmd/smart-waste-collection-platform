@@ -1,4 +1,4 @@
-package com.smartwaste.identity.service;
+package com.smartwaste.identity.auth.service;
 
 public interface TokenService {
 

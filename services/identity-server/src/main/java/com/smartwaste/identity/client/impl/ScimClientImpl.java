@@ -1,5 +1,6 @@
 package com.smartwaste.identity.client.impl;
 
+import com.smartwaste.identity.auth.service.TokenService;
 import com.smartwaste.identity.client.ScimClient;
 import com.smartwaste.identity.config.Wso2Properties;
 import com.smartwaste.identity.dto.request.CreateUserRequest;
@@ -26,6 +27,7 @@ public class ScimClientImpl implements ScimClient {
 
     private final RestClient restClient;
     private final Wso2Properties properties;
+    private final TokenService tokenService;
 
     @Override
     public CreateUserResponse createUser(CreateUserRequest request) {
@@ -45,14 +47,13 @@ public class ScimClientImpl implements ScimClient {
                                         true
                                 )
                         )
-                );
+                ); 
 
         ScimUserResponse response =
                 restClient.post()
                         .uri(properties.getScimBaseUrl() + "/Users")
-                        .headers(headers -> headers.setBasicAuth(
-                                properties.getAdminUsername(),
-                                properties.getAdminPassword()))
+                        .headers(headers -> headers.setBearerAuth(
+                                tokenService.getAccessToken()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .body(scimRequest)
                         .retrieve()
@@ -70,9 +71,8 @@ public class ScimClientImpl implements ScimClient {
 
         ScimUserResponse response = restClient.get()
                 .uri(properties.getScimBaseUrl() + "/Users/" + id)
-                .headers(headers -> headers.setBasicAuth(
-                        properties.getAdminUsername(),
-                        properties.getAdminPassword()))
+                .headers(headers -> headers.setBearerAuth(
+                        tokenService.getAccessToken()))
                 .retrieve()
                 .body(ScimUserResponse.class);
 
@@ -98,9 +98,8 @@ public class ScimClientImpl implements ScimClient {
 
         restClient.delete()
                 .uri(properties.getScimBaseUrl() + "/Users/" + id)
-                .headers(headers -> headers.setBasicAuth(
-                        properties.getAdminUsername(),
-                        properties.getAdminPassword()))
+                .headers(headers -> headers.setBearerAuth(
+                        tokenService.getAccessToken()))
                 .retrieve()
                 .toBodilessEntity();
     }
@@ -132,9 +131,8 @@ public class ScimClientImpl implements ScimClient {
         ScimUserResponse response =
                 restClient.patch()
                         .uri(properties.getScimBaseUrl() + "/Users/" + id)
-                        .headers(headers -> headers.setBasicAuth(
-                                properties.getAdminUsername(),
-                                properties.getAdminPassword()))
+                        .headers(headers -> headers.setBearerAuth(
+                                tokenService.getAccessToken()))
                         .body(patchRequest)
                         .retrieve()
                         .body(ScimUserResponse.class);
@@ -168,9 +166,8 @@ public PageResponse<UserResponse> getUsers(int page, int size) {
 
     ScimUsersResponse response = restClient.get()
             .uri(url)
-            .headers(headers -> headers.setBasicAuth(
-                    properties.getAdminUsername(),
-                    properties.getAdminPassword()))
+            .headers(headers -> headers.setBearerAuth(
+                    tokenService.getAccessToken()))
             .retrieve()
             .body(ScimUsersResponse.class);
 
