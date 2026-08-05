@@ -18,9 +18,13 @@ import com.smartwaste.identity.dto.response.UserResponse;
 import com.smartwaste.identity.service.UserService;
 import com.smartwaste.identity.user.dto.request.ResetPasswordRequest;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
@@ -175,4 +179,5 @@ public class UserServiceImpl implements UserService {
             throw ex;
         }
     }
+   
 }

@@ -36,20 +36,25 @@ public class GlobalExceptionHandler {
                 request.getRequestURI()
         );
     }
-
     @ExceptionHandler(HttpClientErrorException.class)
-    public ResponseEntity<ErrorResponse> handleClientError(
-
+    public ResponseEntity<ErrorResponse> handleHttpClientError(
             HttpClientErrorException ex,
-
             HttpServletRequest request) {
 
-        return build(
-                HttpStatus.valueOf(ex.getStatusCode().value()),
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(),
+                ex.getStatusCode().value(),
+                ex.getStatusText(),
                 ex.getResponseBodyAsString(),
                 request.getRequestURI()
         );
+
+        return ResponseEntity
+                .status(ex.getStatusCode())
+                .body(error);
     }
+
+   
 
     @ExceptionHandler(HttpServerErrorException.class)
     public ResponseEntity<ErrorResponse> handleServerError(
@@ -100,4 +105,16 @@ public class GlobalExceptionHandler {
                 .status(status)
                 .body(response);
     }
+    @ExceptionHandler(Wso2UnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleWso2Unavailable(
+            Wso2UnavailableException ex,
+            HttpServletRequest request) {
+
+        return build(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+    }
+    
 }

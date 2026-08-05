@@ -9,10 +9,12 @@ import com.smartwaste.identity.group.dto.response.GroupResponse;
 import com.smartwaste.identity.group.dto.response.PageResponse;
 import com.smartwaste.identity.group.service.GroupService;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@SecurityRequirement(name = "Bearer Authentication")
 @RequestMapping("/api/v1/groups")
 @RequiredArgsConstructor
 public class GroupController {

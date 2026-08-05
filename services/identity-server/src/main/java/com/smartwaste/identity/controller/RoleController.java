@@ -9,9 +9,11 @@ import org.springframework.web.bind.annotation.*;
 import com.smartwaste.identity.dto.response.RoleResponse;
 import com.smartwaste.identity.service.RoleService;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@SecurityRequirement(name = "Bearer Authentication")
 @RequestMapping("/api/v1/roles")
 @RequiredArgsConstructor
 public class RoleController {
