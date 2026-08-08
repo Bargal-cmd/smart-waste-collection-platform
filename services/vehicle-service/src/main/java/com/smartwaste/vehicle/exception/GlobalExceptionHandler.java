@@ -70,4 +70,19 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
+    @ExceptionHandler(InvalidVehicleStatusTransitionException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidStatusTransition(
+            InvalidVehicleStatusTransitionException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(
+                        ApiResponse.<Void>builder()
+                                .status(HttpStatus.CONFLICT.value())
+                                .message(ex.getMessage())
+                                .data(null)
+                                .timestamp(LocalDateTime.now().toString())
+                                .build()
+                );
+    }
 }

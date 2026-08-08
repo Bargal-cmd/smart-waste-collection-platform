@@ -67,7 +67,23 @@ public class SecurityConfig {
 	
 	                    .requestMatchers(HttpMethod.DELETE, "/api/v1/vehicles/**")
 	                    .hasAuthority("SCOPE_vehicle.write")
+	                    .requestMatchers(HttpMethod.PATCH, "/api/v1/vehicles/**")
+	                    .hasAuthority("SCOPE_vehicle.write")
                         // All other requests require authentication
+	                    .requestMatchers(HttpMethod.GET, "/api/v1/vehicle-locations/**")
+	                    .hasAuthority("SCOPE_vehicle.read")
+
+	                    .requestMatchers(HttpMethod.POST, "/api/v1/vehicle-locations/**")
+	                    .hasAuthority("SCOPE_vehicle.write")
+
+	                    .requestMatchers(HttpMethod.PUT, "/api/v1/vehicle-locations/**")
+	                    .hasAuthority("SCOPE_vehicle.write")
+
+	                    .requestMatchers(HttpMethod.PATCH, "/api/v1/vehicle-locations/**")
+	                    .hasAuthority("SCOPE_vehicle.write")
+
+	                    .requestMatchers(HttpMethod.DELETE, "/api/v1/vehicle-locations/**")
+	                    .hasAuthority("SCOPE_vehicle.write")
                         .anyRequest()
                         .authenticated()
                 )

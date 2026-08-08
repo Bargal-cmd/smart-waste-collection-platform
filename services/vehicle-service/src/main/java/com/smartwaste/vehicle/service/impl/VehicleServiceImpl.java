@@ -8,19 +8,28 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import com.smartwaste.common.kafka.enums.EventType;
 import com.smartwaste.common.kafka.event.VehicleEvent;
 import com.smartwaste.vehicle.config.MessageProperties;
+import com.smartwaste.vehicle.dto.request.VehicleRequest;
+import com.smartwaste.vehicle.dto.request.VehicleStatusUpdateRequest;
+import com.smartwaste.vehicle.dto.response.PageResponse;
+import com.smartwaste.vehicle.dto.response.VehicleResponse;
+import com.smartwaste.vehicle.entity.Vehicle;
+import com.smartwaste.vehicle.enums.VehicleStatus;
+import com.smartwaste.vehicle.exception.DuplicateResourceException;
+import com.smartwaste.vehicle.exception.ResourceNotFoundException;
 import com.smartwaste.vehicle.kafka.producer.VehicleEventProducer;
 import com.smartwaste.vehicle.mapper.VehicleMapper;
 import com.smartwaste.vehicle.repository.VehicleRepository;
 import com.smartwaste.vehicle.service.VehicleService;
-import com.smartwaste.vehicle.dto.response.VehicleResponse;
-import com.smartwaste.vehicle.entity.Vehicle;
-import com.smartwaste.vehicle.exception.DuplicateResourceException;
-import com.smartwaste.vehicle.exception.ResourceNotFoundException;
-import com.smartwaste.vehicle.dto.request.VehicleRequest;
+import com.smartwaste.vehicle.service.VehicleStatusTransitionValidator;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -36,7 +45,7 @@ public class VehicleServiceImpl implements VehicleService {
     private final VehicleMapper vehicleMapper;
     private final MessageProperties messageProperties;
     private final VehicleEventProducer vehicleEventProducer;
-
+    private final VehicleStatusTransitionValidator statusTransitionValidator;
     @Override
     public VehicleResponse createVehicle(VehicleRequest request) {
 
@@ -70,14 +79,29 @@ public class VehicleServiceImpl implements VehicleService {
     }
 
     @Override
-    public List<VehicleResponse> getAllVehicles() {
+    public PageResponse<VehicleResponse> getAllVehicles(int page, int size) {
 
-        return vehicleRepository.findAll()
-                .stream()
-                .map(vehicleMapper::toResponse)
-                .collect(Collectors.toList());
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Vehicle> vehiclePage =
+                vehicleRepository.findAll(pageable);
+
+        List<VehicleResponse> vehicles =
+                vehiclePage.getContent()
+                        .stream()
+                        .map(vehicleMapper::toResponse)
+                        .toList();
+
+        return new PageResponse<>(
+                vehicles,
+                vehiclePage.getNumber(),
+                vehiclePage.getSize(),
+                vehiclePage.getTotalElements(),
+                vehiclePage.getTotalPages(),
+                vehiclePage.isFirst(),
+                vehiclePage.isLast()
+        );
     }
-
     @Override
     public VehicleResponse updateVehicle(UUID id, VehicleRequest request) {
 
@@ -127,4 +151,99 @@ public class VehicleServiceImpl implements VehicleService {
                 .eventTime(LocalDateTime.now())
                 .build();
     }
+@Override
+public PageResponse<VehicleResponse> getVehicles(
+        int page,
+        int size,
+        VehicleStatus status,
+        String sort) {
+
+    String[] sortParams = sort.split(",");
+
+    String sortField = sortParams[0];
+
+    Sort.Direction direction =
+            sortParams.length > 1
+                    ? Sort.Direction.fromString(sortParams[1])
+                    : Sort.Direction.ASC;
+
+    Pageable pageable = PageRequest.of(
+            page,
+            size,
+            Sort.by(direction, sortField)
+    );
+
+    Page<Vehicle> vehiclePage;
+
+    if (status != null) {
+        vehiclePage =
+                vehicleRepository.findByStatus(status, pageable);
+    } else {
+        vehiclePage =
+                vehicleRepository.findAll(pageable);
+    }
+
+    List<VehicleResponse> vehicles =
+            vehiclePage.getContent()
+                    .stream()
+                    .map(vehicleMapper::toResponse)
+                    .toList();
+
+    return new PageResponse<>(
+            vehicles,
+            vehiclePage.getNumber(),
+            vehiclePage.getSize(),
+            vehiclePage.getTotalElements(),
+            vehiclePage.getTotalPages(),
+            vehiclePage.isFirst(),
+            vehiclePage.isLast()
+    );
+}
+
+
+
+@Override
+public VehicleResponse updateVehicleStatus( UUID vehicleId, VehicleStatusUpdateRequest request) {
+
+    log.info(
+            "Updating vehicle status. vehicleId={}, newStatus={}",
+            vehicleId,
+            request.getStatus()
+    );
+
+    Vehicle vehicle = vehicleRepository.findById(vehicleId)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException(
+                            messageProperties.getVehicleNotFound()
+                    )
+            );
+
+    VehicleStatus oldStatus = vehicle.getStatus();
+    VehicleStatus newStatus = request.getStatus();
+
+    statusTransitionValidator.validate(
+            oldStatus,
+            newStatus
+    );
+
+    vehicle.setStatus(newStatus);
+
+    Vehicle savedVehicle = vehicleRepository.save(vehicle);
+
+    vehicleEventProducer.publish(
+            buildEvent(
+                    savedVehicle,
+                    EventType.VEHICLE_STATUS_CHANGED
+            )
+    );
+
+    log.info(
+            "Vehicle status updated successfully. id={}, oldStatus={}, newStatus={}",
+            vehicleId,
+            oldStatus,
+            newStatus
+    );
+
+    return vehicleMapper.toResponse(savedVehicle);
+}
 }
