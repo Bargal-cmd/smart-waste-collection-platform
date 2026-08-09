@@ -1,8 +1,11 @@
 package com.smartwaste.vehicle.exception;
 
 import com.smartwaste.vehicle.dto.ApiResponse;
+
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -84,5 +87,25 @@ public class GlobalExceptionHandler {
                                 .timestamp(LocalDateTime.now().toString())
                                 .build()
                 );
+    }
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiResponse<Object>> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex) {
+
+        String message =
+                "Invalid value for parameter '" +
+                ex.getName() +
+                "'.";
+
+        ApiResponse<Object> response = ApiResponse.builder()
+                .status(HttpStatus.BAD_REQUEST.value())
+                .message(message)
+                .data(null)
+                .timestamp(LocalDateTime.now().toString())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(response);
     }
 }

@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.smartwaste.common.kafka.enums.EventType;
 import com.smartwaste.common.kafka.event.VehicleEvent;
@@ -47,6 +48,7 @@ public class VehicleServiceImpl implements VehicleService {
     private final VehicleEventProducer vehicleEventProducer;
     private final VehicleStatusTransitionValidator statusTransitionValidator;
     @Override
+    @PreAuthorize("hasAuthority('SCOPE_vehicle.write')")
     public VehicleResponse createVehicle(VehicleRequest request) {
 
         log.info("Creating vehicle with number: {}", request.getVehicleNumber());
@@ -77,7 +79,7 @@ public class VehicleServiceImpl implements VehicleService {
 
         return vehicleMapper.toResponse(vehicle);
     }
-
+    @PreAuthorize("hasAuthority('SCOPE_vehicle.read')")
     @Override
     public PageResponse<VehicleResponse> getAllVehicles(int page, int size) {
 
@@ -103,6 +105,7 @@ public class VehicleServiceImpl implements VehicleService {
         );
     }
     @Override
+    @PreAuthorize("hasAuthority('SCOPE_vehicle.write')")
     public VehicleResponse updateVehicle(UUID id, VehicleRequest request) {
 
         Vehicle vehicle = vehicleRepository.findById(id)
@@ -122,6 +125,7 @@ public class VehicleServiceImpl implements VehicleService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('SCOPE_vehicle.write')")
     public void deleteVehicle(UUID id) {
 
         Vehicle vehicle = vehicleRepository.findById(id)
@@ -151,6 +155,7 @@ public class VehicleServiceImpl implements VehicleService {
                 .eventTime(LocalDateTime.now())
                 .build();
     }
+    @PreAuthorize("hasAuthority('SCOPE_vehicle.read')")
 @Override
 public PageResponse<VehicleResponse> getVehicles(
         int page,
@@ -201,7 +206,7 @@ public PageResponse<VehicleResponse> getVehicles(
 }
 
 
-
+    @PreAuthorize("hasAuthority('SCOPE_vehicle.write')")
 @Override
 public VehicleResponse updateVehicleStatus( UUID vehicleId, VehicleStatusUpdateRequest request) {
 
