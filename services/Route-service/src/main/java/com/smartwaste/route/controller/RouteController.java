@@ -13,10 +13,12 @@ import com.smartwaste.route.dto.request.UpdateRouteRequest;
 import com.smartwaste.route.dto.response.RouteResponse;
 import com.smartwaste.route.service.RouteService;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@SecurityRequirement(name = "Bearer Authentication")
 @RequestMapping("/api/v1/routes")
 @RequiredArgsConstructor
 @Validated

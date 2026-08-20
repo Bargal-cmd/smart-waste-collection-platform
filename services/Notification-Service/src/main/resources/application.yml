@@ -38,9 +38,14 @@ spring:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+logging:
+   pattern:
+     console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} [%X{requestId}] %-5level [%thread] %logger{36} - %msg%n"

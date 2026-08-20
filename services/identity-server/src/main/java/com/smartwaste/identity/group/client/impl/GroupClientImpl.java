@@ -5,10 +5,12 @@ import java.util.List;
 
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 import com.smartwaste.identity.auth.service.TokenService;
 import com.smartwaste.identity.config.Wso2Properties;
+import com.smartwaste.identity.exception.Wso2UnavailableException;
 import com.smartwaste.identity.group.client.GroupClient;
 import com.smartwaste.identity.group.dto.request.CreateGroupRequest;
 import com.smartwaste.identity.group.dto.response.GroupResponse;
@@ -19,8 +21,11 @@ import com.smartwaste.identity.group.dto.scim.ScimGroupResponse;
 import com.smartwaste.identity.group.dto.scim.ScimGroupsResponse;
 import com.smartwaste.identity.group.dto.scim.ScimRemoveGroupMemberRequest;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import lombok.RequiredArgsConstructor;
-
+import lombok.extern.slf4j.Slf4j;
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class GroupClientImpl implements GroupClient {
@@ -29,6 +34,8 @@ public class GroupClientImpl implements GroupClient {
     private final Wso2Properties properties;
     private final TokenService tokenService;
 
+    @Retry(name = "wso2", fallbackMethod = "createGroupFallback")
+    @CircuitBreaker(name = "wso2", fallbackMethod = "createGroupFallback")
     @Override
     public GroupResponse createGroup(CreateGroupRequest request) {
 
@@ -54,6 +61,8 @@ public class GroupClientImpl implements GroupClient {
 
         return result;
     }
+    @Retry(name = "wso2", fallbackMethod = "getGroupsFallback")
+    @CircuitBreaker(name = "wso2", fallbackMethod = "getGroupsFallback")
     @Override
     public PageResponse<GroupResponse> getGroups(int page,int size){
 
@@ -101,6 +110,8 @@ public class GroupClientImpl implements GroupClient {
                 page>=totalPages-1
         );
     }
+    @Retry(name = "wso2", fallbackMethod = "getGroupByIdFallback")
+    @CircuitBreaker(name = "wso2", fallbackMethod = "getGroupByIdFallback")
     @Override
     public GroupResponse getGroupById(String id){
 
@@ -121,6 +132,8 @@ public class GroupClientImpl implements GroupClient {
         return dto;
 
     }
+    @Retry(name = "wso2", fallbackMethod = "addMemberFallback")
+    @CircuitBreaker(name = "wso2", fallbackMethod = "addMemberFallback")
     @Override
     public void addMember(String groupId, String userId) {
 
@@ -154,6 +167,8 @@ public class GroupClientImpl implements GroupClient {
                 .retrieve()
                 .toBodilessEntity();
     }
+    @Retry(name = "wso2", fallbackMethod = "removeMemberFallback")
+    @CircuitBreaker(name = "wso2", fallbackMethod = "removeMemberFallback")
     @Override
     public void removeMember(String groupId,String userId){
 
@@ -178,6 +193,8 @@ public class GroupClientImpl implements GroupClient {
                 .retrieve()
                 .toBodilessEntity();
     }
+    @Retry(name = "wso2", fallbackMethod = "deleteGroupFallback")
+    @CircuitBreaker(name = "wso2", fallbackMethod = "deleteGroupFallback")
     @Override
     public void deleteGroup(String id){
 
@@ -188,4 +205,80 @@ public class GroupClientImpl implements GroupClient {
                 .retrieve()
                 .toBodilessEntity();
     }
+    
+    private PageResponse<GroupResponse> getGroupsFallback(
+            int page,
+            int size,
+            Exception ex) {
+
+        log.error("Fallback: getGroups(). Page={}, Size={}", page, size, ex);
+
+        throw handleFallback(ex);
+    }
+    
+    private GroupResponse getGroupByIdFallback(
+            String id,
+            Exception ex) {
+
+        log.error("Fallback: getGroupById(). GroupId={}", id, ex);
+
+        throw handleFallback(ex);
+    }
+    
+    
+    private void addMemberFallback(
+            String groupId,
+            String userId,
+            Exception ex) {
+
+        log.error(
+                "Fallback: addMember(). GroupId={}, UserId={}",
+                groupId,
+                userId,
+                ex);
+
+        throw handleFallback(ex);
+    }
+    
+    private void removeMemberFallback(
+            String groupId,
+            String userId,
+            Exception ex) {
+
+        log.error(
+                "Fallback: removeMember(). GroupId={}, UserId={}",
+                groupId,
+                userId,
+                ex);
+
+        throw handleFallback(ex);
+    }
+    private void deleteGroupFallback(
+            String id,
+            Exception ex) {
+
+        log.error("Fallback: deleteGroup(). GroupId={}", id, ex);
+
+        throw handleFallback(ex);
+    }
+    private GroupResponse createGroupFallback(
+            CreateGroupRequest request,
+            Exception ex) {
+
+        log.error("Fallback: createGroup()", ex);
+
+        throw handleFallback(ex);
+    }
+    private RuntimeException handleFallback(Exception ex) {
+
+        if (ex instanceof HttpClientErrorException clientException) {
+            throw clientException;
+        }
+
+        return new Wso2UnavailableException(
+                "WSO2 Identity Server is unavailable.",
+                ex
+        );
+    }
+    
 }

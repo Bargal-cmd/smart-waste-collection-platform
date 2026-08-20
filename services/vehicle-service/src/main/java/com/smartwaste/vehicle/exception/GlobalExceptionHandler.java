@@ -1,111 +1,86 @@
 package com.smartwaste.vehicle.exception;
 
-import com.smartwaste.vehicle.dto.ApiResponse;
-
+import java.time.LocalDateTime;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.time.LocalDateTime;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ApiResponse<Object>> handleResourceNotFound(
-            ResourceNotFoundException ex) {
+    public ResponseEntity<ErrorResponse> handleResourceNotFound(
+            ResourceNotFoundException ex,
+            HttpServletRequest request) {
 
-        ApiResponse<Object> response = ApiResponse.builder()
+        ErrorResponse response = ErrorResponse.builder()
                 .status(HttpStatus.NOT_FOUND.value())
+                .error("RESOURCE_NOT_FOUND")
                 .message(ex.getMessage())
-                .data(null)
-                .timestamp(LocalDateTime.now().toString())
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
                 .build();
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(response);
     }
 
     @ExceptionHandler(DuplicateResourceException.class)
-    public ResponseEntity<ApiResponse<Object>> handleDuplicateResource(
-            DuplicateResourceException ex) {
+    public ResponseEntity<ErrorResponse> handleDuplicateResource(
+            DuplicateResourceException ex,
+            HttpServletRequest request) {
 
-        ApiResponse<Object> response = ApiResponse.builder()
+        ErrorResponse response = ErrorResponse.builder()
                 .status(HttpStatus.CONFLICT.value())
+                .error("DUPLICATE_RESOURCE")
                 .message(ex.getMessage())
-                .data(null)
-                .timestamp(LocalDateTime.now().toString())
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
                 .build();
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiResponse<Object>> handleValidation(
-            MethodArgumentNotValidException ex) {
-
-        String message = ex.getBindingResult()
-                .getFieldError()
-                .getDefaultMessage();
-
-        ApiResponse<Object> response = ApiResponse.builder()
-                .status(HttpStatus.BAD_REQUEST.value())
-                .message(message)
-                .data(null)
-                .timestamp(LocalDateTime.now().toString())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
-    }
-
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiResponse<Object>> handleException(Exception ex) {
-
-        ApiResponse<Object> response = ApiResponse.builder()
-                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
-                .message(ex.getMessage())
-                .data(null)
-                .timestamp(LocalDateTime.now().toString())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-    }
-    @ExceptionHandler(InvalidVehicleStatusTransitionException.class)
-    public ResponseEntity<ApiResponse<Void>> handleInvalidStatusTransition(
-            InvalidVehicleStatusTransitionException ex) {
 
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
-                .body(
-                        ApiResponse.<Void>builder()
-                                .status(HttpStatus.CONFLICT.value())
-                                .message(ex.getMessage())
-                                .data(null)
-                                .timestamp(LocalDateTime.now().toString())
-                                .build()
-                );
+                .body(response);
     }
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ApiResponse<Object>> handleTypeMismatch(
-            MethodArgumentTypeMismatchException ex) {
 
-        String message =
-                "Invalid value for parameter '" +
-                ex.getName() +
-                "'.";
+    @ExceptionHandler(InvalidVehicleStatusTransitionException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidStatusTransition(
+            InvalidVehicleStatusTransitionException ex,
+            HttpServletRequest request) {
 
-        ApiResponse<Object> response = ApiResponse.builder()
+        ErrorResponse response = ErrorResponse.builder()
                 .status(HttpStatus.BAD_REQUEST.value())
-                .message(message)
-                .data(null)
-                .timestamp(LocalDateTime.now().toString())
+                .error("INVALID_STATUS_TRANSITION")
+                .message(ex.getMessage())
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
                 .build();
 
         return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
+                .badRequest()
+                .body(response);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleGenericException(
+            Exception ex,
+            HttpServletRequest request) {
+
+        ErrorResponse response = ErrorResponse.builder()
+                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .error("INTERNAL_SERVER_ERROR")
+                .message("An unexpected error occurred")
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(response);
     }
 }

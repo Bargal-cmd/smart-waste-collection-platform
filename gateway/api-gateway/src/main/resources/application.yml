@@ -1,29 +1,154 @@
 server:
   port: 8080
+
 spring:
   application:
     name: api-gateway
+
   cloud:
     gateway:
       server:
         webmvc:
           routes:
-          - id: driver-service
-            uri: http://localhost:8082
-            predicates:
-            - Path=/api/v1/drivers/**
-          - id: vehicle-service
-            uri: http://localhost:8081
-            predicates:
-            - Path=/api/v1/vehicles/**
+
+            # =========================
+            # Business APIs
+            # =========================
+
+            - id: driver-service
+              uri: http://localhost:8082
+              predicates:
+                - Path=/api/v1/drivers/**
+              filters:
+                - RequestId
+
+            - id: vehicle-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/v1/vehicles/**
+              filters:
+                - RequestId
+
+            - id: driver-assignment-service
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/v1/assignments/**
+              filters:
+                - RequestId
+
+            - id: notification-service
+              uri: http://localhost:8084
+              predicates:
+                - Path=/api/v1/notifications/**
+              filters:
+                - RequestId
+
+            - id: route-service
+              uri: http://localhost:8085
+              predicates:
+                - Path=/api/v1/routes/**
+              filters:
+                - RequestId
+
+            - id: tracking-service
+              uri: http://localhost:8086
+              predicates:
+                - Path=/api/v1/tracking/**
+              filters:
+                - RequestId
+
+
+            # =========================
+            # OpenAPI / Swagger
+            # =========================
+
+            - id: driver-openapi
+              uri: http://localhost:8082
+              predicates:
+                - Path=/driver/v3/api-docs
+              filters:
+                - RewritePath=/driver/v3/api-docs, /v3/api-docs
+
+            - id: vehicle-openapi
+              uri: http://localhost:8081
+              predicates:
+                - Path=/vehicle/v3/api-docs
+              filters:
+                - RewritePath=/vehicle/v3/api-docs, /v3/api-docs
+
+            - id: assignment-openapi
+              uri: http://localhost:8083
+              predicates:
+                - Path=/assignment/v3/api-docs
+              filters:
+                - RewritePath=/assignment/v3/api-docs, /v3/api-docs
+
+            - id: notification-openapi
+              uri: http://localhost:8084
+              predicates:
+                - Path=/notification/v3/api-docs
+              filters:
+                - RewritePath=/notification/v3/api-docs, /v3/api-docs
+
+            - id: route-openapi
+              uri: http://localhost:8085
+              predicates:
+                - Path=/route/v3/api-docs
+              filters:
+                - RewritePath=/route/v3/api-docs, /v3/api-docs
+
+            - id: tracking-openapi
+              uri: http://localhost:8086
+              predicates:
+                - Path=/tracking/v3/api-docs
+              filters:
+                - RewritePath=/tracking/v3/api-docs, /v3/api-docs
+
+
+  # =========================
+  # OAuth2 Resource Server
+  # =========================
 
   security:
     oauth2:
       resourceserver:
         jwt:
-         issuer-uri: https://localhost:9443/oauth2/token
-         jwk-set-uri: https://localhost:9443/oauth2/jwks
+          issuer-uri: https://localhost:9443/oauth2/token
+          jwk-set-uri: https://localhost:9443/oauth2/jwks
+
+
+# =========================
+# Logging
+# =========================
+
 logging:
-   level:
-      rg.springframework.security: TRACE
-      org.springframework.security.oauth2: TRACE 				 
+  level:
+    org.springframework.security: TRACE
+    org.springframework.security.oauth2: TRACE
+
+
+# =========================
+# Swagger UI
+# =========================
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: Driver Service
+        url: /driver/v3/api-docs
+
+      - name: Vehicle Service
+        url: /vehicle/v3/api-docs
+
+      - name: Assignment Service
+        url: /assignment/v3/api-docs
+
+      - name: Notification Service
+        url: /notification/v3/api-docs
+
+      - name: Route Service
+        url: /route/v3/api-docs
+
+      - name: Tracking Service
+        url: /tracking/v3/api-docs

@@ -4,6 +4,8 @@ import com.smartwaste.driver.dto.request.DriverRequest;
 import com.smartwaste.driver.dto.request.LicenseUpdateRequest;
 import com.smartwaste.driver.dto.response.DriverResponse;
 import com.smartwaste.driver.service.DriverService;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,6 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
+@SecurityRequirement(name = "Bearer Authentication")
 @RequestMapping("/api/v1/drivers")
 @RequiredArgsConstructor
 public class DriverController {

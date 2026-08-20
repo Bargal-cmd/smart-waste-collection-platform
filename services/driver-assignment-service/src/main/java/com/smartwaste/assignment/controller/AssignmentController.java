@@ -13,10 +13,12 @@ import com.smartwaste.assignment.dto.request.UpdateAssignmentRequest;
 import com.smartwaste.assignment.dto.response.AssignmentResponse;
 import com.smartwaste.assignment.service.AssignmentService;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@SecurityRequirement(name = "Bearer Authentication")
 @RequestMapping("/api/v1/assignments")
 @RequiredArgsConstructor
 @Validated

@@ -11,10 +11,12 @@ import com.smartwaste.notification.dto.NotificationRequest;
 import com.smartwaste.notification.dto.NotificationResponse;
 import com.smartwaste.notification.service.NotificationService;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@SecurityRequirement(name = "Bearer Authentication")
 @RequestMapping("/api/v1/notifications")
 @RequiredArgsConstructor
 public class NotificationController {

@@ -48,9 +48,19 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                	    // Public Endpoints
-                	    .requestMatchers("/actuator/**", "/swagger-ui/**", "/v3/api-docs/**")
-                	    .permitAll()
+                		.requestMatchers(
+                			    "/swagger-ui.html",
+                			    "/swagger-ui/**",
+                			    "/v3/api-docs",
+                			    "/v3/api-docs/**",
+
+                			    "/driver/v3/api-docs",
+                			    "/vehicle/v3/api-docs",
+                			    "/assignment/v3/api-docs",
+                			    "/notification/v3/api-docs",
+                			    "/route/v3/api-docs",
+                			    "/tracking/v3/api-docs"
+                			).permitAll()
                 	    // ================= Driver API =================
                 	    .requestMatchers(HttpMethod.GET, "/api/v1/drivers/**")
                 	    .hasAuthority("SCOPE_driver.read")
@@ -131,6 +141,21 @@ public class SecurityConfig {
                 	    .requestMatchers(HttpMethod.DELETE, "/api/v1/assignments/**")
                 	    .hasAuthority("SCOPE_assignment.write")
                 	    // Any Other Request
+                	 // ================= Notification API =================
+                	    .requestMatchers(HttpMethod.GET, "/api/v1/notifications/**")
+                	    .hasAuthority("SCOPE_notification.read")
+
+                	    .requestMatchers(HttpMethod.POST, "/api/v1/notifications/**")
+                	    .hasAuthority("SCOPE_notification.write")
+
+                	    .requestMatchers(HttpMethod.PUT, "/api/v1/notifications/**")
+                	    .hasAuthority("SCOPE_notification.write")
+
+                	    .requestMatchers(HttpMethod.PATCH, "/api/v1/notifications/**")
+                	    .hasAuthority("SCOPE_notification.write")
+
+                	    .requestMatchers(HttpMethod.DELETE, "/api/v1/notifications/**")
+                	    .hasAuthority("SCOPE_notification.write")
                 	    .anyRequest().authenticated()
                 	)
 

@@ -35,7 +35,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,circuitbreakers
+        include: health,info,metrics,circuitbreakers,prometheus
   endpoint:
     health:
      show-details: always
@@ -43,10 +43,18 @@ management:
   health:
     circuitbreakers:
      enabled: true
+  metrics:
+     tags:
+       application: ${spring.application.name}
+     distribution:
+       percentiles-histogram:
+         http.server.requests: true 
 
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
 
 wso2:
   base-url: https://localhost:9443

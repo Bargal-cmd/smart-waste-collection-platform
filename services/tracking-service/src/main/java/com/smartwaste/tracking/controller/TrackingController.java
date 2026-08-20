@@ -11,10 +11,12 @@ import com.smartwaste.tracking.dto.request.CreateLocationRequest;
 import com.smartwaste.tracking.dto.response.LocationResponse;
 import com.smartwaste.tracking.service.TrackingService;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@SecurityRequirement(name = "Bearer Authentication")
 @RequestMapping("/api/v1/tracking")
 @RequiredArgsConstructor
 @Validated

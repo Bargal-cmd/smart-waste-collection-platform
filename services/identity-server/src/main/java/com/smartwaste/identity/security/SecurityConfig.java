@@ -22,9 +22,11 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
                     .requestMatchers(
-                            "/swagger-ui/**",
+                    		"/swagger-ui/**",
+                            "/v3/api-docs",
                             "/v3/api-docs/**",
-                            "/actuator/**",
+                            "/swagger-ui.html",
+                            "/actuator/health",
                             "/debug/**"
                     ).permitAll()
 

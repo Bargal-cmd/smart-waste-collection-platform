@@ -4,45 +4,70 @@ import java.time.LocalDateTime;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(RouteNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleRouteNotFound(RouteNotFoundException ex) {
+    public ResponseEntity<ErrorResponse> handleResourceNotFound(
+    		RouteNotFoundException ex,
+            HttpServletRequest request) {
+    	ErrorResponse response = new ErrorResponse(
+    	        HttpStatus.NOT_FOUND.value(),
+    	        "RESOURCE_NOT_FOUND",
+    	        ex.getMessage(),
+    	        request.getRequestURI(),
+    	        LocalDateTime.now()
+    	);
 
-        ErrorResponse error = new ErrorResponse(
-                LocalDateTime.now(),
-                HttpStatus.NOT_FOUND.value(),
-                "Not Found",
-                ex.getMessage());
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(response);
     }
 
-    @ExceptionHandler(DuplicateRouteException.class)
-    public ResponseEntity<ErrorResponse> handleDuplicateRoute(DuplicateRouteException ex) {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request) {
 
-        ErrorResponse error = new ErrorResponse(
-                LocalDateTime.now(),
-                HttpStatus.CONFLICT.value(),
-                "Conflict",
-                ex.getMessage());
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+        String message = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error ->
+                        error.getField() + ": " + error.getDefaultMessage())
+                .findFirst()
+                .orElse("Validation failed");
+        ErrorResponse response = new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "VALIDATION_ERROR",
+                message,
+                request.getRequestURI(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity
+                .badRequest()
+                .body(response);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleException(Exception ex) {
+    public ResponseEntity<ErrorResponse> handleGenericException(
+            Exception ex,
+            HttpServletRequest request) {
+    	ErrorResponse response = new ErrorResponse(
+    	        HttpStatus.INTERNAL_SERVER_ERROR.value(),
+    	        "INTERNAL_SERVER_ERROR",
+    	        "An unexpected error occurred",
+    	        request.getRequestURI(),
+    	        LocalDateTime.now()
+    	);
 
-        ErrorResponse error = new ErrorResponse(
-                LocalDateTime.now(),
-                HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                "Internal Server Error",
-                ex.getMessage());
-
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(response);
     }
 }

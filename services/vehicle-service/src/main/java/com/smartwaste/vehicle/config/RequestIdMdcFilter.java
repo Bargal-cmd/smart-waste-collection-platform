@@ -1,0 +1,43 @@
+package com.smartwaste.vehicle.config;
+
+import java.io.IOException;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.slf4j.MDC;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+public class RequestIdMdcFilter extends OncePerRequestFilter {
+
+    private static final String REQUEST_ID_HEADER = "X-Request-ID";
+    private static final String REQUEST_ID_MDC = "requestId";
+
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain)
+            throws ServletException, IOException {
+
+        String requestId =
+                request.getHeader(REQUEST_ID_HEADER);
+
+        try {
+
+            if (requestId != null && !requestId.isBlank()) {
+                MDC.put(REQUEST_ID_MDC, requestId);
+            }
+
+            filterChain.doFilter(request, response);
+
+        } finally {
+
+            MDC.remove(REQUEST_ID_MDC);
+        }
+    }
+}
