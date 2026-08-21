@@ -12,18 +12,19 @@ import jakarta.servlet.http.HttpServletRequest;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final String REQUEST_ID = "X-Request-ID";
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFound(
             ResourceNotFoundException ex,
             HttpServletRequest request) {
 
-        ErrorResponse response = ErrorResponse.builder()
-                .status(HttpStatus.NOT_FOUND.value())
-                .error("RESOURCE_NOT_FOUND")
-                .message(ex.getMessage())
-                .path(request.getRequestURI())
-                .timestamp(LocalDateTime.now())
-                .build();
+        ErrorResponse response = buildErrorResponse(
+                HttpStatus.NOT_FOUND,
+                "RESOURCE_NOT_FOUND",
+                ex.getMessage(),
+                request
+        );
 
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
@@ -35,13 +36,12 @@ public class GlobalExceptionHandler {
             DuplicateResourceException ex,
             HttpServletRequest request) {
 
-        ErrorResponse response = ErrorResponse.builder()
-                .status(HttpStatus.CONFLICT.value())
-                .error("DUPLICATE_RESOURCE")
-                .message(ex.getMessage())
-                .path(request.getRequestURI())
-                .timestamp(LocalDateTime.now())
-                .build();
+        ErrorResponse response = buildErrorResponse(
+                HttpStatus.CONFLICT,
+                "DUPLICATE_RESOURCE",
+                ex.getMessage(),
+                request
+        );
 
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
@@ -53,13 +53,12 @@ public class GlobalExceptionHandler {
             InvalidVehicleStatusTransitionException ex,
             HttpServletRequest request) {
 
-        ErrorResponse response = ErrorResponse.builder()
-                .status(HttpStatus.BAD_REQUEST.value())
-                .error("INVALID_STATUS_TRANSITION")
-                .message(ex.getMessage())
-                .path(request.getRequestURI())
-                .timestamp(LocalDateTime.now())
-                .build();
+        ErrorResponse response = buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "INVALID_STATUS_TRANSITION",
+                ex.getMessage(),
+                request
+        );
 
         return ResponseEntity
                 .badRequest()
@@ -71,16 +70,31 @@ public class GlobalExceptionHandler {
             Exception ex,
             HttpServletRequest request) {
 
-        ErrorResponse response = ErrorResponse.builder()
-                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
-                .error("INTERNAL_SERVER_ERROR")
-                .message("An unexpected error occurred")
-                .path(request.getRequestURI())
-                .timestamp(LocalDateTime.now())
-                .build();
+        ErrorResponse response = buildErrorResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "INTERNAL_SERVER_ERROR",
+                "An unexpected error occurred",
+                request
+        );
 
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(response);
+    }
+
+    private ErrorResponse buildErrorResponse(
+            HttpStatus status,
+            String error,
+            String message,
+            HttpServletRequest request) {
+
+        return ErrorResponse.builder()
+                .status(status.value())
+                .error(error)
+                .message(message)
+                .path(request.getRequestURI())
+                .requestId(request.getHeader(REQUEST_ID))
+                .timestamp(LocalDateTime.now())
+                .build();
     }
 }

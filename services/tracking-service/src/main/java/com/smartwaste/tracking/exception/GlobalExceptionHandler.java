@@ -2,7 +2,6 @@ package com.smartwaste.tracking.exception;
 
 import java.time.LocalDateTime;
 
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -14,6 +13,8 @@ import jakarta.servlet.http.HttpServletRequest;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final String REQUEST_ID = "X-Request-ID";
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFound(
             ResourceNotFoundException ex,
@@ -24,6 +25,7 @@ public class GlobalExceptionHandler {
                 .error("RESOURCE_NOT_FOUND")
                 .message(ex.getMessage())
                 .path(request.getRequestURI())
+                .requestId(request.getHeader(REQUEST_ID))
                 .timestamp(LocalDateTime.now())
                 .build();
 
@@ -42,6 +44,7 @@ public class GlobalExceptionHandler {
                 .error("INTERNAL_SERVER_ERROR")
                 .message("An unexpected error occurred")
                 .path(request.getRequestURI())
+                .requestId(request.getHeader(REQUEST_ID))
                 .timestamp(LocalDateTime.now())
                 .build();
 
@@ -49,6 +52,7 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(response);
     }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(
             MethodArgumentNotValidException ex,
@@ -67,6 +71,7 @@ public class GlobalExceptionHandler {
                 .error("VALIDATION_ERROR")
                 .message(message)
                 .path(request.getRequestURI())
+                .requestId(request.getHeader(REQUEST_ID))
                 .timestamp(LocalDateTime.now())
                 .build();
 

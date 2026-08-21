@@ -13,17 +13,21 @@ import jakarta.servlet.http.HttpServletRequest;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final String REQUEST_ID = "X-Request-ID";
+
     @ExceptionHandler(RouteNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFound(
-    		RouteNotFoundException ex,
+            RouteNotFoundException ex,
             HttpServletRequest request) {
-    	ErrorResponse response = new ErrorResponse(
-    	        HttpStatus.NOT_FOUND.value(),
-    	        "RESOURCE_NOT_FOUND",
-    	        ex.getMessage(),
-    	        request.getRequestURI(),
-    	        LocalDateTime.now()
-    	);
+
+        ErrorResponse response = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "RESOURCE_NOT_FOUND",
+                ex.getMessage(),
+                request.getRequestURI(),
+                request.getHeader(REQUEST_ID),
+                LocalDateTime.now()
+        );
 
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
@@ -42,13 +46,16 @@ public class GlobalExceptionHandler {
                         error.getField() + ": " + error.getDefaultMessage())
                 .findFirst()
                 .orElse("Validation failed");
+
         ErrorResponse response = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 "VALIDATION_ERROR",
                 message,
                 request.getRequestURI(),
+                request.getHeader(REQUEST_ID),
                 LocalDateTime.now()
         );
+
         return ResponseEntity
                 .badRequest()
                 .body(response);
@@ -58,13 +65,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleGenericException(
             Exception ex,
             HttpServletRequest request) {
-    	ErrorResponse response = new ErrorResponse(
-    	        HttpStatus.INTERNAL_SERVER_ERROR.value(),
-    	        "INTERNAL_SERVER_ERROR",
-    	        "An unexpected error occurred",
-    	        request.getRequestURI(),
-    	        LocalDateTime.now()
-    	);
+
+        ErrorResponse response = new ErrorResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                "INTERNAL_SERVER_ERROR",
+                "An unexpected error occurred",
+                request.getRequestURI(),
+                request.getHeader(REQUEST_ID),
+                LocalDateTime.now()
+        );
 
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)

@@ -13,9 +13,11 @@ import jakarta.servlet.http.HttpServletRequest;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final String REQUEST_ID = "X-Request-ID";
+
     @ExceptionHandler(AssignmentNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFound(
-    		AssignmentNotFoundException ex,
+            AssignmentNotFoundException ex,
             HttpServletRequest request) {
 
         ErrorResponse response = new ErrorResponse(
@@ -23,6 +25,7 @@ public class GlobalExceptionHandler {
                 "RESOURCE_NOT_FOUND",
                 ex.getMessage(),
                 request.getRequestURI(),
+                request.getHeader(REQUEST_ID),
                 LocalDateTime.now()
         );
 
@@ -49,6 +52,7 @@ public class GlobalExceptionHandler {
                 "VALIDATION_ERROR",
                 message,
                 request.getRequestURI(),
+                request.getHeader(REQUEST_ID),
                 LocalDateTime.now()
         );
 
@@ -67,6 +71,7 @@ public class GlobalExceptionHandler {
                 "INTERNAL_SERVER_ERROR",
                 "An unexpected error occurred",
                 request.getRequestURI(),
+                request.getHeader(REQUEST_ID),
                 LocalDateTime.now()
         );
 

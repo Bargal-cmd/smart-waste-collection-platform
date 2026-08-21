@@ -18,6 +18,8 @@ public class ErrorResponse {
     private String message;
 
     private String path;
+    
+    private String requestId;
 
     private LocalDateTime timestamp;
 }
