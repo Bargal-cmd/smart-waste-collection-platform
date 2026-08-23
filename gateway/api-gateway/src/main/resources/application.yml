@@ -21,6 +21,7 @@ spring:
                 - Path=/api/v1/drivers/**
               filters:
                 - RequestId
+                - CircuitBreaker=driverServiceCircuitBreaker
 
             - id: vehicle-service
               uri: http://localhost:8081
@@ -28,6 +29,7 @@ spring:
                 - Path=/api/v1/vehicles/**
               filters:
                 - RequestId
+                - CircuitBreaker=vehicleServiceCircuitBreaker
 
             - id: driver-assignment-service
               uri: http://localhost:8083
@@ -35,6 +37,7 @@ spring:
                 - Path=/api/v1/assignments/**
               filters:
                 - RequestId
+                - CircuitBreaker=assignmentServiceCircuitBreaker
 
             - id: notification-service
               uri: http://localhost:8084
@@ -42,6 +45,7 @@ spring:
                 - Path=/api/v1/notifications/**
               filters:
                 - RequestId
+                - CircuitBreaker=notificationServiceCircuitBreaker
 
             - id: route-service
               uri: http://localhost:8085
@@ -49,6 +53,7 @@ spring:
                 - Path=/api/v1/routes/**
               filters:
                 - RequestId
+                - CircuitBreaker=routeServiceCircuitBreaker
 
             - id: tracking-service
               uri: http://localhost:8086
@@ -56,6 +61,7 @@ spring:
                 - Path=/api/v1/tracking/**
               filters:
                 - RequestId
+                - CircuitBreaker=trackingServiceCircuitBreaker
 
 
             # =========================
@@ -118,6 +124,90 @@ spring:
 
 
 # =========================
+# Resilience4j Circuit Breakers
+# =========================
+
+resilience4j:
+  circuitbreaker:
+    instances:
+
+      driverServiceCircuitBreaker:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+      vehicleServiceCircuitBreaker:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+      assignmentServiceCircuitBreaker:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+      notificationServiceCircuitBreaker:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+      routeServiceCircuitBreaker:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+      trackingServiceCircuitBreaker:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+
+# =========================
+# Actuator
+# =========================
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,circuitbreakers,circuitbreakerevents
+
+  endpoint:
+    health:
+      show-details: always
+
+
+# =========================
 # Logging
 # =========================
 
@@ -125,6 +215,8 @@ logging:
   level:
     org.springframework.security: TRACE
     org.springframework.security.oauth2: TRACE
+    org.springframework.cloud.gateway: DEBUG
+    io.github.resilience4j: DEBUG
 
 
 # =========================
@@ -134,6 +226,7 @@ logging:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
     urls:
       - name: Driver Service
         url: /driver/v3/api-docs

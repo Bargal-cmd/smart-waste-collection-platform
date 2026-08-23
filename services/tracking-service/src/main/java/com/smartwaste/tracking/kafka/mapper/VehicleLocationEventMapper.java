@@ -1,6 +1,7 @@
 package com.smartwaste.tracking.kafka.mapper;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 
@@ -16,6 +17,7 @@ public class VehicleLocationEventMapper {
             EventType eventType) {
 
         return VehicleLocationEvent.builder()
+                .eventId(UUID.randomUUID())
                 .vehicleId(location.getVehicleId())
                 .latitude(location.getLatitude())
                 .longitude(location.getLongitude())

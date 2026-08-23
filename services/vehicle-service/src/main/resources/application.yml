@@ -72,4 +72,6 @@ app:
     vehicle-not-found: "Vehicle not found with id: %s"
     vehicle-duplicate: Vehicle with this number already exists.
 
- 
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{requestId:-N/A}] %logger{36} - %msg%n"

@@ -1,6 +1,6 @@
-C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\config\KafkaConsumerConfig.java
 C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\config\KafkaProducerConfig.java
 C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\config\KafkaTopicConfig.java
+C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\constants\KafkaConsumerGroups.java
 C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\constants\KafkaTopics.java
 C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\enums\EventType.java
 C:\Users\rahul\Documents\Smart_Waste_Management\smart-waste-platform\common-kafka\src\main\java\com\smartwaste\common\kafka\event\AssignmentEvent.java

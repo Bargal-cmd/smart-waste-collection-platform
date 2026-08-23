@@ -24,11 +24,9 @@ public class RequestIdMdcFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
-        String requestId =
-                request.getHeader(REQUEST_ID_HEADER);
+        String requestId = request.getHeader(REQUEST_ID_HEADER);
 
         try {
-
             if (requestId != null && !requestId.isBlank()) {
                 MDC.put(REQUEST_ID_MDC, requestId);
             }
@@ -36,7 +34,6 @@ public class RequestIdMdcFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
 
         } finally {
-
             MDC.remove(REQUEST_ID_MDC);
         }
     }

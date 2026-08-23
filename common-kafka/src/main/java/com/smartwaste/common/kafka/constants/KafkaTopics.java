@@ -19,5 +19,6 @@ public final class KafkaTopics {
 
     public static final String NOTIFICATION_EVENTS = "notification-events";
     
+    public static final String VEHICLE_LOCATION_DLT = "vehicle-location-dlt";
     
 }

@@ -1,19 +1,16 @@
 package com.smartwaste.notification.kafka.consumer;
 
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
 
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.slf4j.MDC;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
+import com.smartwaste.common.kafka.constants.KafkaConsumerGroups;
 import com.smartwaste.common.kafka.constants.KafkaTopics;
 import com.smartwaste.common.kafka.event.VehicleLocationEvent;
-import com.smartwaste.notification.entity.Notification;
-import com.smartwaste.notification.enums.NotificationStatus;
-import com.smartwaste.notification.enums.NotificationType;
-import com.smartwaste.notification.repository.NotificationRepository;
+import com.smartwaste.notification.service.NotificationEventService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,25 +20,26 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class VehicleLocationConsumer {
 
-    private static final String CORRELATION_ID = "correlationId";
+    private static final String REQUEST_ID_HEADER = "X-Request-ID";
 
-    private final NotificationRepository notificationRepository;
+    private final NotificationEventService notificationEventService;
 
     @KafkaListener(
             topics = KafkaTopics.VEHICLE_LOCATION,
-            groupId = "notification-group")
+            groupId = KafkaConsumerGroups.NOTIFICATION
+    )
     public void consume(
             ConsumerRecord<String, VehicleLocationEvent> record) {
 
         VehicleLocationEvent event = record.value();
 
-        String correlationId = null;
+        String requestId = null;
 
         var header = record.headers()
-                .lastHeader(CORRELATION_ID);
+                .lastHeader(REQUEST_ID_HEADER);
 
         if (header != null) {
-            correlationId = new String(
+            requestId = new String(
                     header.value(),
                     StandardCharsets.UTF_8
             );
@@ -49,31 +47,19 @@ public class VehicleLocationConsumer {
 
         try {
 
-            if (correlationId != null && !correlationId.isBlank()) {
-                MDC.put("requestId", correlationId);
+            if (requestId != null && !requestId.isBlank()) {
+                MDC.put("requestId", requestId);
             }
 
             log.info(
-                    "Received Vehicle Location Event: event={} correlationId={}",
-                    event,
-                    correlationId
+                    "Received Vehicle Location Event: eventId={}, vehicleId={}, requestId={}",
+                    event.getEventId(),
+                    event.getVehicleId(),
+                    requestId
             );
 
-            Notification notification = Notification.builder()
-                    .title("Vehicle Location Updated")
-                    .message(
-                            "Vehicle "
-                            + event.getVehicleId()
-                            + " location updated."
-                    )
-                    .type(NotificationType.VEHICLE)
-                    .status(NotificationStatus.UNREAD)
-                    .createdAt(LocalDateTime.now())
-                    .build();
-
-            notificationRepository.save(notification);
-
-            log.info("Notification saved successfully.");
+            notificationEventService
+                    .processVehicleLocationEvent(event);
 
         } finally {
             MDC.remove("requestId");

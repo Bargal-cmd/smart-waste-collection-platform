@@ -2,6 +2,7 @@ package com.smartwaste.tracking.exception;
 
 import java.time.LocalDateTime;
 
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -13,8 +14,6 @@ import jakarta.servlet.http.HttpServletRequest;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    private static final String REQUEST_ID = "X-Request-ID";
-
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFound(
             ResourceNotFoundException ex,
@@ -25,31 +24,12 @@ public class GlobalExceptionHandler {
                 .error("RESOURCE_NOT_FOUND")
                 .message(ex.getMessage())
                 .path(request.getRequestURI())
-                .requestId(request.getHeader(REQUEST_ID))
+                .requestId(MDC.get("requestId"))
                 .timestamp(LocalDateTime.now())
                 .build();
 
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body(response);
-    }
-
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGenericException(
-            Exception ex,
-            HttpServletRequest request) {
-
-        ErrorResponse response = ErrorResponse.builder()
-                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
-                .error("INTERNAL_SERVER_ERROR")
-                .message("An unexpected error occurred")
-                .path(request.getRequestURI())
-                .requestId(request.getHeader(REQUEST_ID))
-                .timestamp(LocalDateTime.now())
-                .build();
-
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(response);
     }
 
@@ -71,12 +51,31 @@ public class GlobalExceptionHandler {
                 .error("VALIDATION_ERROR")
                 .message(message)
                 .path(request.getRequestURI())
-                .requestId(request.getHeader(REQUEST_ID))
+                .requestId(MDC.get("requestId"))
                 .timestamp(LocalDateTime.now())
                 .build();
 
         return ResponseEntity
                 .badRequest()
+                .body(response);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleGenericException(
+            Exception ex,
+            HttpServletRequest request) {
+
+        ErrorResponse response = ErrorResponse.builder()
+                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .error("INTERNAL_SERVER_ERROR")
+                .message("An unexpected error occurred")
+                .path(request.getRequestURI())
+                .requestId(MDC.get("requestId"))
+                .timestamp(LocalDateTime.now())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(response);
     }
 }

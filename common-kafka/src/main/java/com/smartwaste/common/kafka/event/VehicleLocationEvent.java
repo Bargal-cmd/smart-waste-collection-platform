@@ -17,7 +17,9 @@ import lombok.NoArgsConstructor;
 public class VehicleLocationEvent {
 
     private UUID vehicleId;
-
+    
+    private UUID eventId;
+    
     private Double latitude;
 
     private Double longitude;

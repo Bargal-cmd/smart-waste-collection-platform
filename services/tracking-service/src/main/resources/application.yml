@@ -57,6 +57,8 @@ springdoc:
     path: /swagger-ui.html
 
 logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{requestId:-N/A}] %logger{36} - %msg%n"
   level:
     org.hibernate.SQL: DEBUG
     org.springframework.kafka: INFO

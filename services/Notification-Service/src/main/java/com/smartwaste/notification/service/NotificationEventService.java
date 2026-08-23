@@ -1,0 +1,93 @@
+package com.smartwaste.notification.service;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.smartwaste.common.kafka.event.VehicleLocationEvent;
+import com.smartwaste.notification.entity.Notification;
+import com.smartwaste.notification.entity.ProcessedKafkaEvent;
+import com.smartwaste.notification.enums.NotificationStatus;
+import com.smartwaste.notification.enums.NotificationType;
+import com.smartwaste.notification.repository.NotificationRepository;
+import com.smartwaste.notification.repository.ProcessedKafkaEventRepository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class NotificationEventService {
+
+    private final NotificationRepository notificationRepository;
+    private final ProcessedKafkaEventRepository processedEventRepository;
+
+    @Transactional
+    public void processVehicleLocationEvent(
+            VehicleLocationEvent event) {
+
+        UUID eventId = event.getEventId();
+
+        if (eventId == null) {
+            throw new IllegalArgumentException(
+                    "Vehicle location eventId must not be null");
+        }
+
+        if (processedEventRepository.existsByEventId(eventId)) {
+
+            log.info(
+                    "Duplicate Kafka event ignored: eventId={}, vehicleId={}",
+                    eventId,
+                    event.getVehicleId()
+            );
+
+            return;
+        }
+     
+
+        
+        Notification notification = Notification.builder()
+                .title("Vehicle Location Updated")
+                .message(
+                        "Vehicle "
+                        + event.getVehicleId()
+                        + " location updated."
+                )
+                .type(NotificationType.VEHICLE)
+                .status(NotificationStatus.UNREAD)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        notificationRepository.save(notification);
+
+        try {
+
+            processedEventRepository.saveAndFlush(
+                    ProcessedKafkaEvent.builder()
+                            .eventId(eventId)
+                            .processedAt(LocalDateTime.now())
+                            .build()
+            );
+
+        } catch (DataIntegrityViolationException ex) {
+
+            log.info(
+                    "Duplicate Kafka event detected by database constraint: eventId={}, vehicleId={}",
+                    eventId,
+                    event.getVehicleId()
+            );
+
+            throw ex;
+        }
+
+        log.info(
+                "Vehicle location event processed successfully: eventId={}, vehicleId={}",
+                eventId,
+                event.getVehicleId()
+        );
+    }
+}

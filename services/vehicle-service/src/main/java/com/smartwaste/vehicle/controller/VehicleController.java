@@ -65,14 +65,12 @@ public class VehicleController {
     }
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponse<VehicleResponse>>> getAllVehicles(
-    		 @RequestHeader(value = "X-Request-ID", required = false)
-    	        String requestId,
+    		
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) VehicleStatus status,
             @RequestParam(defaultValue = "createdAt,desc") String sort) {
 
-        System.out.println("Request ID: " + requestId);
         PageResponse<VehicleResponse> vehicles =
                 vehicleService.getVehicles(page, size, status, sort);
 
