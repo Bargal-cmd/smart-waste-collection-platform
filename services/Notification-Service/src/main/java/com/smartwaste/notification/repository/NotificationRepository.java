@@ -31,4 +31,9 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
     long countByRecipientIdAndStatus(
             UUID recipientId,
             NotificationStatus status);
+    List<Notification> findByRecipientIdOrderByCreatedAtDesc(
+            UUID recipientId);
+
+    List<Notification> findByStatusOrderByCreatedAtDesc(
+            NotificationStatus status);
 }

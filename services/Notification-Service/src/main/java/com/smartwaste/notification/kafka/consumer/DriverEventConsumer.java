@@ -7,9 +7,10 @@ import org.slf4j.MDC;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
+import com.smartwaste.common.kafka.constants.KafkaConsumerGroups;
 import com.smartwaste.common.kafka.constants.KafkaTopics;
 import com.smartwaste.common.kafka.event.DriverEvent;
-import com.smartwaste.notification.service.NotificationService;
+import com.smartwaste.notification.service.NotificationEventService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,24 +20,26 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class DriverEventConsumer {
 
-    private static final String CORRELATION_ID = "correlationId";
+    private static final String REQUEST_ID_HEADER = "X-Request-ID";
 
-    private final NotificationService notificationService;
+    private final NotificationEventService notificationEventService;
 
     @KafkaListener(
             topics = KafkaTopics.DRIVER_EVENTS,
-            groupId = "notification-group")
-    public void consume(ConsumerRecord<String, DriverEvent> record) {
+            groupId = KafkaConsumerGroups.NOTIFICATION
+    )
+    public void consume(
+            ConsumerRecord<String, DriverEvent> record) {
 
         DriverEvent event = record.value();
 
-        String correlationId = null;
+        String requestId = null;
 
         var header = record.headers()
-                .lastHeader(CORRELATION_ID);
+                .lastHeader(REQUEST_ID_HEADER);
 
         if (header != null) {
-            correlationId = new String(
+            requestId = new String(
                     header.value(),
                     StandardCharsets.UTF_8
             );
@@ -44,18 +47,18 @@ public class DriverEventConsumer {
 
         try {
 
-            if (correlationId != null && !correlationId.isBlank()) {
-                MDC.put("requestId", correlationId);
+            if (requestId != null && !requestId.isBlank()) {
+                MDC.put("requestId", requestId);
             }
 
             log.info(
-                    "Received Driver Event: driverId={} eventType={} correlationId={}",
+                    "Received Driver Event: driverId={}, eventType={}, requestId={}",
                     event.getDriverId(),
                     event.getEventType(),
-                    correlationId
+                    requestId
             );
 
-            notificationService.handleDriverEvent(event);
+            notificationEventService.processDriverEvent(event);
 
         } finally {
             MDC.remove("requestId");

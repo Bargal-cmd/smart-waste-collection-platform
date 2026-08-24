@@ -7,6 +7,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.smartwaste.common.kafka.event.AssignmentEvent;
+import com.smartwaste.common.kafka.event.DriverEvent;
+import com.smartwaste.common.kafka.event.VehicleEvent;
 import com.smartwaste.common.kafka.event.VehicleLocationEvent;
 import com.smartwaste.notification.entity.Notification;
 import com.smartwaste.notification.entity.ProcessedKafkaEvent;
@@ -47,9 +50,7 @@ public class NotificationEventService {
 
             return;
         }
-     
 
-        
         Notification notification = Notification.builder()
                 .title("Vehicle Location Updated")
                 .message(
@@ -76,7 +77,8 @@ public class NotificationEventService {
         } catch (DataIntegrityViolationException ex) {
 
             log.info(
-                    "Duplicate Kafka event detected by database constraint: eventId={}, vehicleId={}",
+                    "Duplicate Kafka event detected by database constraint: " +
+                    "eventId={}, vehicleId={}",
                     eventId,
                     event.getVehicleId()
             );
@@ -85,9 +87,88 @@ public class NotificationEventService {
         }
 
         log.info(
-                "Vehicle location event processed successfully: eventId={}, vehicleId={}",
+                "Vehicle location event processed successfully: " +
+                "eventId={}, vehicleId={}",
                 eventId,
                 event.getVehicleId()
+        );
+    }
+
+    @Transactional
+    public void processDriverEvent(DriverEvent event) {
+
+        Notification notification = Notification.builder()
+                .title("Driver Updated")
+                .message(
+                        "Driver "
+                        + event.getFirstName()
+                        + " "
+                        + event.getLastName()
+                        + " status: "
+                        + event.getStatus()
+                )
+                .type(NotificationType.DRIVER)
+                .status(NotificationStatus.UNREAD)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        notificationRepository.save(notification);
+
+        log.info(
+                "Driver event processed successfully: driverId={}, eventType={}",
+                event.getDriverId(),
+                event.getEventType()
+        );
+    }
+
+    @Transactional
+    public void processVehicleEvent(VehicleEvent event) {
+
+        Notification notification = Notification.builder()
+                .title("Vehicle Updated")
+                .message(
+                        "Vehicle "
+                        + event.getVehicleNumber()
+                        + " status: "
+                        + event.getVehicleStatus()
+                )
+                .type(NotificationType.VEHICLE)
+                .status(NotificationStatus.UNREAD)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        notificationRepository.save(notification);
+
+        log.info(
+                "Vehicle event processed successfully: vehicleId={}, eventType={}",
+                event.getVehicleId(),
+                event.getEventType()
+        );
+    }
+
+    @Transactional
+    public void processAssignmentEvent(AssignmentEvent event) {
+
+        Notification notification = Notification.builder()
+                .title("Vehicle Assignment Updated")
+                .message(
+                        "Vehicle "
+                        + event.getVehicleId()
+                        + " assignment status: "
+                        + event.getStatus()
+                )
+                .type(NotificationType.ASSIGNMENT)
+                .status(NotificationStatus.UNREAD)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        notificationRepository.save(notification);
+
+        log.info(
+                "Assignment event processed successfully: " +
+                "assignmentId={}, eventType={}",
+                event.getAssignmentId(),
+                event.getEventType()
         );
     }
 }

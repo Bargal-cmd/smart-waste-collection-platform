@@ -7,9 +7,10 @@ import org.slf4j.MDC;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
+import com.smartwaste.common.kafka.constants.KafkaConsumerGroups;
 import com.smartwaste.common.kafka.constants.KafkaTopics;
 import com.smartwaste.common.kafka.event.AssignmentEvent;
-import com.smartwaste.notification.service.NotificationService;
+import com.smartwaste.notification.service.NotificationEventService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,25 +20,26 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class AssignmentEventConsumer {
 
-    private static final String CORRELATION_ID = "correlationId";
+    private static final String REQUEST_ID_HEADER = "X-Request-ID";
 
-    private final NotificationService notificationService;
+    private final NotificationEventService notificationEventService;
 
     @KafkaListener(
-        topics = KafkaTopics.ASSIGNMENT_EVENTS,
-        groupId = "notification-group")
+            topics = KafkaTopics.ASSIGNMENT_EVENTS,
+            groupId = KafkaConsumerGroups.NOTIFICATION
+    )
     public void consume(
             ConsumerRecord<String, AssignmentEvent> record) {
 
         AssignmentEvent event = record.value();
 
-        String correlationId = null;
+        String requestId = null;
 
         var header = record.headers()
-                .lastHeader(CORRELATION_ID);
+                .lastHeader(REQUEST_ID_HEADER);
 
         if (header != null) {
-            correlationId = new String(
+            requestId = new String(
                     header.value(),
                     StandardCharsets.UTF_8
             );
@@ -45,17 +47,21 @@ public class AssignmentEventConsumer {
 
         try {
 
-            if (correlationId != null && !correlationId.isBlank()) {
-                MDC.put("requestId", correlationId);
+            if (requestId != null && !requestId.isBlank()) {
+                MDC.put("requestId", requestId);
             }
 
             log.info(
-                    "Received Assignment Event: event={} correlationId={}",
-                    event,
-                    correlationId
+                    "Received Assignment Event: assignmentId={}, " +
+                    "driverId={}, vehicleId={}, eventType={}, requestId={}",
+                    event.getAssignmentId(),
+                    event.getDriverId(),
+                    event.getVehicleId(),
+                    event.getEventType(),
+                    requestId
             );
 
-            notificationService.handleAssignmentEvent(event);
+            notificationEventService.processAssignmentEvent(event);
 
         } finally {
             MDC.remove("requestId");
