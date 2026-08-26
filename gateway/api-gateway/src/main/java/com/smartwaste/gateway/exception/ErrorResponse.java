@@ -2,7 +2,7 @@ package com.smartwaste.gateway.exception;
 
 import java.time.LocalDateTime;
 
-public record GatewayErrorResponse(
+public record ErrorResponse(
         int status,
         String error,
         String message,

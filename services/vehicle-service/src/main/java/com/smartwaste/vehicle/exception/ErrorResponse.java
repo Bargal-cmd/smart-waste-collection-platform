@@ -20,5 +20,6 @@ public class ErrorResponse {
     private String path;
 
     private LocalDateTime timestamp;
+    
     private String requestId;
 }

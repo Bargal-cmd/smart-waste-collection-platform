@@ -10,7 +10,7 @@ import com.smartwaste.common.kafka.enums.EventType;
 import com.smartwaste.tracking.dto.request.CreateLocationRequest;
 import com.smartwaste.tracking.dto.response.LocationResponse;
 import com.smartwaste.tracking.entity.VehicleLocation;
-import com.smartwaste.tracking.exception.LocationNotFoundException;
+import com.smartwaste.tracking.exception.ResourceNotFoundException;
 import com.smartwaste.tracking.kafka.mapper.VehicleLocationEventMapper;
 import com.smartwaste.tracking.kafka.producer.VehicleLocationEventProducer;
 import com.smartwaste.tracking.mapper.VehicleLocationMapper;
@@ -50,7 +50,7 @@ public class TrackingServiceImpl implements TrackingService {
         VehicleLocation location = repository
                 .findTopByVehicleIdOrderByLocationTimeDesc(vehicleId)
                 .orElseThrow(() ->
-                new LocationNotFoundException(
+                new ResourceNotFoundException(
                         "Location not found for vehicle: " + vehicleId));
         return mapper.toResponse(location);
     }

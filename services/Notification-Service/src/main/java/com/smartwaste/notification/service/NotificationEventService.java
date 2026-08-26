@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.smartwaste.common.kafka.event.AssignmentEvent;
 import com.smartwaste.common.kafka.event.DriverEvent;
+import com.smartwaste.common.kafka.event.RouteEvent;
 import com.smartwaste.common.kafka.event.VehicleEvent;
 import com.smartwaste.common.kafka.event.VehicleLocationEvent;
 import com.smartwaste.notification.entity.Notification;
@@ -168,6 +169,30 @@ public class NotificationEventService {
                 "Assignment event processed successfully: " +
                 "assignmentId={}, eventType={}",
                 event.getAssignmentId(),
+                event.getEventType()
+        );
+    }
+    @Transactional
+    public void processRouteEvent(RouteEvent event) {
+
+        Notification notification = Notification.builder()
+                .title("Route Updated")
+                .message(
+                        "Route "
+                        + event.getRouteName()
+                        + " status: "
+                        + event.getStatus()
+                )
+                .type(NotificationType.ROUTE)
+                .status(NotificationStatus.UNREAD)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        notificationRepository.save(notification);
+
+        log.info(
+                "Route event processed successfully: routeId={}, eventType={}",
+                event.getRouteId(),
                 event.getEventType()
         );
     }

@@ -3,19 +3,16 @@ package com.smartwaste.identity.exception;
 import java.time.LocalDateTime;
 
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 
-@Data
+@Getter
 @AllArgsConstructor
 public class ErrorResponse {
 
-    private LocalDateTime timestamp;
-
     private int status;
-
     private String error;
-
     private String message;
-
     private String path;
+    private String requestId;
+    private LocalDateTime timestamp;
 }

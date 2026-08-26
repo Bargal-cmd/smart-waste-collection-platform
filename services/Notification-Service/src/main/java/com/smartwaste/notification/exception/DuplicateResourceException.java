@@ -2,12 +2,9 @@ package com.smartwaste.notification.exception;
 
 public class DuplicateResourceException extends RuntimeException {
 
-    /**
-	 * 
-	 */
-	private static final long serialVersionUID = -921556972101419170L;
+    private static final long serialVersionUID = 1L;
 
-	public DuplicateResourceException(String message) {
+    public DuplicateResourceException(String message) {
         super(message);
     }
 }

@@ -12,8 +12,8 @@ import com.smartwaste.route.dto.request.CreateRouteRequest;
 import com.smartwaste.route.dto.request.UpdateRouteRequest;
 import com.smartwaste.route.dto.response.RouteResponse;
 import com.smartwaste.route.entity.Route;
-import com.smartwaste.route.exception.DuplicateRouteException;
-import com.smartwaste.route.exception.RouteNotFoundException;
+import com.smartwaste.route.exception.DuplicateResourceException;
+import com.smartwaste.route.exception.ResourceNotFoundException;
 import com.smartwaste.route.kafka.mapper.RouteEventMapper;
 import com.smartwaste.route.kafka.producer.RouteEventProducer;
 import com.smartwaste.route.mapper.RouteMapper;
@@ -40,7 +40,7 @@ public class RouteServiceImpl implements RouteService {
         log.info("Creating route : {}", request.getRouteCode());
 
         if (repository.existsByRouteCode(request.getRouteCode())) {
-            throw new DuplicateRouteException(
+            throw new DuplicateResourceException(
                     "Route already exists with code : " + request.getRouteCode());
         }
 
@@ -65,7 +65,7 @@ public class RouteServiceImpl implements RouteService {
 
         Route route = repository.findById(id)
                 .orElseThrow(() ->
-                        new RouteNotFoundException("Route not found : " + id));
+                        new ResourceNotFoundException("Route not found : " + id));
 
         return mapper.toResponse(route);
     }
@@ -85,7 +85,7 @@ public class RouteServiceImpl implements RouteService {
 
         Route route = repository.findById(id)
                 .orElseThrow(() ->
-                        new RouteNotFoundException("Route not found : " + id));
+                        new ResourceNotFoundException("Route not found : " + id));
 
         route.setRouteName(request.getRouteName());
         route.setStartLocation(request.getStartLocation());
@@ -111,7 +111,7 @@ public class RouteServiceImpl implements RouteService {
 
         Route route = repository.findById(id)
                 .orElseThrow(() ->
-                        new RouteNotFoundException("Route not found : " + id));
+                        new ResourceNotFoundException("Route not found : " + id));
 
         repository.delete(route);
 

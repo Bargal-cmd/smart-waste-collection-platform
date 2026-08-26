@@ -12,8 +12,8 @@ import com.smartwaste.assignment.dto.request.UpdateAssignmentRequest;
 import com.smartwaste.assignment.dto.response.AssignmentResponse;
 import com.smartwaste.assignment.entity.DriverAssignment;
 import com.smartwaste.assignment.enums.AssignmentStatus;
-import com.smartwaste.assignment.exception.AssignmentNotFoundException;
-import com.smartwaste.assignment.exception.DuplicateAssignmentException;
+import com.smartwaste.assignment.exception.DuplicateResourceException;
+import com.smartwaste.assignment.exception.ResourceNotFoundException;
 import com.smartwaste.assignment.kafka.mapper.AssignmentEventMapper;
 import com.smartwaste.assignment.kafka.producer.AssignmentEventProducer;
 import com.smartwaste.assignment.mapper.AssignmentMapper;
@@ -43,12 +43,11 @@ public class AssignmentServiceImpl implements AssignmentService {
                 request.getVehicleId());
 
         if (repository.existsByDriverId(request.getDriverId())) {
-            throw new DuplicateAssignmentException(
-                    "Driver is already assigned.");
+            throw new DuplicateResourceException("Driver is already assigned.");
         }
 
         if (repository.existsByVehicleId(request.getVehicleId())) {
-            throw new DuplicateAssignmentException(
+            throw new DuplicateResourceException(
                     "Vehicle is already assigned.");
         }
 
@@ -72,7 +71,7 @@ public class AssignmentServiceImpl implements AssignmentService {
 
         DriverAssignment assignment = repository.findById(id)
                 .orElseThrow(() ->
-                        new AssignmentNotFoundException(
+                        new ResourceNotFoundException(
                                 "Assignment not found : " + id));
 
         return mapper.toResponse(assignment);
@@ -95,7 +94,7 @@ public class AssignmentServiceImpl implements AssignmentService {
 
         DriverAssignment assignment = repository.findById(id)
                 .orElseThrow(() ->
-                        new AssignmentNotFoundException(
+                        new ResourceNotFoundException(
                                 "Assignment not found : " + id));
 
         assignment.setDriverId(request.getDriverId());
@@ -119,7 +118,7 @@ public class AssignmentServiceImpl implements AssignmentService {
 
         DriverAssignment assignment = repository.findById(id)
                 .orElseThrow(() ->
-                        new AssignmentNotFoundException(
+                        new ResourceNotFoundException(
                                 "Assignment not found : " + id));
 
         assignment.setStatus(AssignmentStatus.UNASSIGNED);
