@@ -1,16 +1,21 @@
 package com.smartwaste.tracking.service;
 
-import java.util.List;
 import java.util.UUID;
 
 import com.smartwaste.tracking.dto.request.CreateLocationRequest;
 import com.smartwaste.tracking.dto.response.LocationResponse;
+import com.smartwaste.tracking.dto.response.PageResponse;
 
 public interface TrackingService {
 
-    LocationResponse updateLocation(CreateLocationRequest request);
+    LocationResponse updateLocation(
+            CreateLocationRequest request);
 
-    LocationResponse getCurrentLocation(UUID vehicleId);
+    LocationResponse getCurrentLocation(
+            UUID vehicleId);
 
-    List<LocationResponse> getLocationHistory(UUID vehicleId);
+    PageResponse<LocationResponse> getLocationHistory(
+            UUID vehicleId,
+            int page,
+            int size);
 }

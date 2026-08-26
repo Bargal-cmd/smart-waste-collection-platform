@@ -1,23 +1,33 @@
 package com.smartwaste.driver.service;
 
+import java.util.UUID;
+
 import com.smartwaste.driver.dto.request.DriverRequest;
 import com.smartwaste.driver.dto.request.LicenseUpdateRequest;
 import com.smartwaste.driver.dto.response.DriverResponse;
+import com.smartwaste.driver.dto.response.PageResponse;
 
-import java.util.List;
-import java.util.UUID;
 
 public interface DriverService {
 
-    DriverResponse createDriver(DriverRequest request);
+    DriverResponse createDriver(
+            DriverRequest request);
 
-    DriverResponse getDriverById(UUID id);
+    DriverResponse getDriverById(
+            UUID id);
 
-    List<DriverResponse> getAllDrivers();
+    PageResponse<DriverResponse> getAllDrivers(
+            int page,
+            int size,
+            String sort);
 
-    DriverResponse updateDriver(UUID id, DriverRequest request);
-    
-    DriverResponse updateLicense(UUID id, LicenseUpdateRequest request);
+    DriverResponse updateDriver(
+            UUID id,
+            DriverRequest request);
+
+    DriverResponse updateLicense(
+            UUID id,
+            LicenseUpdateRequest request);
 
     void deleteDriver(UUID id);
 }

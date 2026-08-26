@@ -1,4 +1,4 @@
-package com.smartwaste.notification.dto;
+package com.smartwaste.notification.dto.request;
 
 import java.util.UUID;
 

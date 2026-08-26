@@ -16,10 +16,10 @@ public interface DriverAssignmentRepository
 
     Optional<DriverAssignment> findByVehicleId(UUID vehicleId);
 
-    List<DriverAssignment> findByStatus(AssignmentStatus status);
+    List<DriverAssignment> findByStatus(
+            AssignmentStatus status);
 
     boolean existsByDriverId(UUID driverId);
 
     boolean existsByVehicleId(UUID vehicleId);
-
 }

@@ -1,4 +1,4 @@
-package com.smartwaste.notification.dto;
+package com.smartwaste.notification.dto.responce;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

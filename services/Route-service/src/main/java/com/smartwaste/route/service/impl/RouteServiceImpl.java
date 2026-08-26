@@ -4,12 +4,17 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.smartwaste.common.kafka.enums.EventType;
 import com.smartwaste.route.dto.request.CreateRouteRequest;
 import com.smartwaste.route.dto.request.UpdateRouteRequest;
+import com.smartwaste.route.dto.response.PageResponse;
 import com.smartwaste.route.dto.response.RouteResponse;
 import com.smartwaste.route.entity.Route;
 import com.smartwaste.route.exception.DuplicateResourceException;
@@ -72,12 +77,31 @@ public class RouteServiceImpl implements RouteService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<RouteResponse> getAllRoutes() {
+    public PageResponse<RouteResponse> getAllRoutes(
+            int page,
+            int size,
+            String sort) {
 
-        return repository.findAll()
-                .stream()
-                .map(mapper::toResponse)
-                .toList();
+        Pageable pageable = createPageable(page, size, sort);
+
+        Page<Route> routePage =
+                repository.findAll(pageable);
+
+        List<RouteResponse> content =
+                routePage.getContent()
+                        .stream()
+                        .map(mapper::toResponse)
+                        .toList();
+
+        return PageResponse.<RouteResponse>builder()
+                .content(content)
+                .page(routePage.getNumber())
+                .size(routePage.getSize())
+                .totalElements(routePage.getTotalElements())
+                .totalPages(routePage.getTotalPages())
+                .first(routePage.isFirst())
+                .last(routePage.isLast())
+                .build();
     }
 
     @Override
@@ -119,5 +143,25 @@ public class RouteServiceImpl implements RouteService {
                 routeEventMapper.toRouteEvent(route, EventType.ROUTE_DELETED));
 
         log.info("Route deleted successfully : {}", id);
+    }
+    private Pageable createPageable(
+            int page,
+            int size,
+            String sort) {
+
+        String[] sortParts = sort.split(",");
+
+        String property = sortParts[0];
+
+        Sort.Direction direction =
+                sortParts.length > 1
+                        ? Sort.Direction.fromString(sortParts[1])
+                        : Sort.Direction.ASC;
+
+        return PageRequest.of(
+                page,
+                size,
+                Sort.by(direction, property)
+        );
     }
 }

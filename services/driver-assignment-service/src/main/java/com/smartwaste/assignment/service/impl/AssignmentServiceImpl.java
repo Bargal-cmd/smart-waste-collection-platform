@@ -4,12 +4,17 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.smartwaste.assignment.dto.request.CreateAssignmentRequest;
 import com.smartwaste.assignment.dto.request.UpdateAssignmentRequest;
 import com.smartwaste.assignment.dto.response.AssignmentResponse;
+import com.smartwaste.assignment.dto.response.PageResponse;
 import com.smartwaste.assignment.entity.DriverAssignment;
 import com.smartwaste.assignment.enums.AssignmentStatus;
 import com.smartwaste.assignment.exception.DuplicateResourceException;
@@ -79,14 +84,32 @@ public class AssignmentServiceImpl implements AssignmentService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AssignmentResponse> getAllAssignments() {
+    public PageResponse<AssignmentResponse> getAllAssignments(
+            int page,
+            int size,
+            String sort) {
 
-        return repository.findAll()
-                .stream()
-                .map(mapper::toResponse)
-                .toList();
+        Pageable pageable = createPageable(page, size, sort);
+
+        Page<DriverAssignment> assignmentPage =
+                repository.findAll(pageable);
+
+        List<AssignmentResponse> content =
+                assignmentPage.getContent()
+                        .stream()
+                        .map(mapper::toResponse)
+                        .toList();
+
+        return PageResponse.<AssignmentResponse>builder()
+                .content(content)
+                .page(assignmentPage.getNumber())
+                .size(assignmentPage.getSize())
+                .totalElements(assignmentPage.getTotalElements())
+                .totalPages(assignmentPage.getTotalPages())
+                .first(assignmentPage.isFirst())
+                .last(assignmentPage.isLast())
+                .build();
     }
-
     @Override
     public AssignmentResponse updateAssignment(
             UUID id,
@@ -133,6 +156,26 @@ public class AssignmentServiceImpl implements AssignmentService {
                         EventType.UNASSIGNED));
 
         log.info("Assignment removed successfully : {}", id);
+    }
+    private Pageable createPageable(
+            int page,
+            int size,
+            String sort) {
+
+        String[] sortParts = sort.split(",");
+
+        String property = sortParts[0];
+
+        Sort.Direction direction =
+                sortParts.length > 1
+                        ? Sort.Direction.fromString(sortParts[1])
+                        : Sort.Direction.ASC;
+
+        return PageRequest.of(
+                page,
+                size,
+                Sort.by(direction, property)
+        );
     }
 
 }

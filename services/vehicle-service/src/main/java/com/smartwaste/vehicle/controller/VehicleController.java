@@ -1,7 +1,20 @@
 package com.smartwaste.vehicle.controller;
+
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import com.smartwaste.vehicle.config.MessageProperties;
-import com.smartwaste.vehicle.dto.ApiResponse;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.smartwaste.vehicle.dto.request.VehicleRequest;
 import com.smartwaste.vehicle.dto.request.VehicleStatusUpdateRequest;
 import com.smartwaste.vehicle.dto.response.PageResponse;
@@ -11,124 +24,114 @@ import com.smartwaste.vehicle.service.VehicleService;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import lombok.RequiredArgsConstructor;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
-@SecurityRequirement(name = "Bearer Authentication")
 @RestController
+@SecurityRequirement(name = "Bearer Authentication")
 @RequestMapping("/api/v1/vehicles")
+@RequiredArgsConstructor
 public class VehicleController {
 
     private final VehicleService vehicleService;
-    private final MessageProperties messageProperties;
 
-    public VehicleController(VehicleService vehicleService,
-                             MessageProperties messageProperties) {
-        this.vehicleService = vehicleService;
-        this.messageProperties = messageProperties;
-    }
+    // ==========================
+    // Create Vehicle
+    // ==========================
 
     @PostMapping
-    public ResponseEntity<ApiResponse<VehicleResponse>> createVehicle(
+    public ResponseEntity<VehicleResponse> createVehicle(
             @Valid @RequestBody VehicleRequest request) {
 
-        VehicleResponse vehicle = vehicleService.createVehicle(request);
+        VehicleResponse response =
+                vehicleService.createVehicle(request);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                ApiResponse.<VehicleResponse>builder()
-                        .status(HttpStatus.CREATED.value())
-                        .message(messageProperties.getVehicleCreated())
-                        .data(vehicle)
-                        .timestamp(LocalDateTime.now().toString())
-                        .build()
-        );
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
+
+    // ==========================
+    // Get Vehicle By ID
+    // ==========================
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<VehicleResponse>> getVehicleById(
+    public ResponseEntity<VehicleResponse> getVehicleById(
             @PathVariable UUID id) {
 
-        VehicleResponse vehicle = vehicleService.getVehicleById(id);
+        VehicleResponse response =
+                vehicleService.getVehicleById(id);
 
-        return ResponseEntity.ok(
-                ApiResponse.<VehicleResponse>builder()
-                        .status(HttpStatus.OK.value())
-                        .message(messageProperties.getVehicleFound())
-                        .data(vehicle)
-                        .timestamp(LocalDateTime.now().toString())
-                        .build()
-        );
+        return ResponseEntity.ok(response);
     }
+
+    // ==========================
+    // Get Vehicles
+    // ==========================
+
     @GetMapping
-    public ResponseEntity<ApiResponse<PageResponse<VehicleResponse>>> getAllVehicles(
-    		
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) VehicleStatus status,
-            @RequestParam(defaultValue = "createdAt,desc") String sort) {
+    public ResponseEntity<PageResponse<VehicleResponse>> getAllVehicles(
 
-        PageResponse<VehicleResponse> vehicles =
-                vehicleService.getVehicles(page, size, status, sort);
+            @RequestParam(defaultValue = "0")
+            @Min(
+                    value = 0,
+                    message = "Page must be greater than or equal to 0"
+            )
+            int page,
 
-        return ResponseEntity.ok(
-                ApiResponse.<PageResponse<VehicleResponse>>builder()
-                        .status(HttpStatus.OK.value())
-                        .message(messageProperties.getVehicleList())
-                        .data(vehicles)
-                        .timestamp(LocalDateTime.now().toString())
-                        .build()
-        );
+            @RequestParam(defaultValue = "20")
+            @Min(
+                    value = 1,
+                    message = "Size must be at least 1"
+            )
+            @Max(
+                    value = 100,
+                    message = "Size must not exceed 100"
+            )
+            int size,
+
+            @RequestParam(required = false)
+            VehicleStatus status,
+
+            @RequestParam(defaultValue = "createdAt,desc")
+            String sort) {
+
+        PageResponse<VehicleResponse> response =
+                vehicleService.getVehicles(
+                        page,
+                        size,
+                        status,
+                        sort
+                );
+
+        return ResponseEntity.ok(response);
     }
-    @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<VehicleResponse>> updateVehicle(
-            @PathVariable UUID id,
-            @Valid @RequestBody VehicleRequest request) {
+    // ==========================
+    // Update Vehicle Status
+    // ==========================
 
-        VehicleResponse vehicle = vehicleService.updateVehicle(id, request);
-
-        return ResponseEntity.ok(
-                ApiResponse.<VehicleResponse>builder()
-                        .status(HttpStatus.OK.value())
-                        .message(messageProperties.getVehicleUpdated())
-                        .data(vehicle)
-                        .timestamp(LocalDateTime.now().toString())
-                        .build()
-        );
-    }
     @PatchMapping("/{id}/status")
-    public ResponseEntity<ApiResponse<VehicleResponse>> updateVehicleStatus(
+    public ResponseEntity<VehicleResponse> updateVehicleStatus(
             @PathVariable UUID id,
             @Valid @RequestBody VehicleStatusUpdateRequest request) {
 
         VehicleResponse response =
                 vehicleService.updateVehicleStatus(id, request);
 
-        return ResponseEntity.ok(
-                ApiResponse.<VehicleResponse>builder()
-                        .status(HttpStatus.OK.value())
-                        .message("Vehicle status updated successfully.")
-                        .data(response)
-                        .timestamp(LocalDateTime.now().toString())
-                        .build()
-        );
+        return ResponseEntity.ok(response);
     }
+
+    // ==========================
+    // Delete Vehicle
+    // ==========================
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Object>> deleteVehicle(
+    public ResponseEntity<Void> deleteVehicle(
             @PathVariable UUID id) {
 
         vehicleService.deleteVehicle(id);
 
-        return ResponseEntity.ok(
-                ApiResponse.builder()
-                        .status(HttpStatus.OK.value())
-                        .message(messageProperties.getVehicleDeleted())
-                        .data(null)
-                        .timestamp(LocalDateTime.now().toString())
-                        .build()
-        );
+        return ResponseEntity.noContent().build();
     }
 }

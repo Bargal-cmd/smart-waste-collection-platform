@@ -1,6 +1,5 @@
 package com.smartwaste.vehicle.controller;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -14,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.smartwaste.vehicle.dto.ApiResponse;
 import com.smartwaste.vehicle.dto.request.VehicleLocationRequest;
 import com.smartwaste.vehicle.dto.response.PageResponse;
 import com.smartwaste.vehicle.dto.response.VehicleLocationResponse;
@@ -28,11 +26,12 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-@SecurityRequirement(name = "Bearer Authentication")
-@Validated
+
 @RestController
+@SecurityRequirement(name = "Bearer Authentication")
 @RequestMapping("/api/v1/vehicle-locations")
 @RequiredArgsConstructor
+@Validated
 @Tag(
         name = "Vehicle Location",
         description = "APIs for managing vehicle GPS locations"
@@ -41,10 +40,9 @@ public class VehicleLocationController {
 
     private final VehicleLocationService vehicleLocationService;
 
-
-    // =========================================================
-    // SAVE VEHICLE LOCATION
-    // =========================================================
+    // ==========================
+    // Save Vehicle Location
+    // ==========================
 
     @Operation(
             summary = "Save Vehicle Location",
@@ -76,10 +74,9 @@ public class VehicleLocationController {
                 .body(response);
     }
 
-
-    // =========================================================
-    // GET CURRENT / LATEST LOCATION
-    // =========================================================
+    // ==========================
+    // Get Latest Location
+    // ==========================
 
     @Operation(
             summary = "Get Current Vehicle Location",
@@ -96,47 +93,47 @@ public class VehicleLocationController {
             )
     })
     @GetMapping("/{vehicleId}/latest")
-    public ResponseEntity<ApiResponse<VehicleLocationResponse>> getLatestLocation(
+    public ResponseEntity<VehicleLocationResponse> getLatestLocation(
             @PathVariable UUID vehicleId) {
 
-        VehicleLocationResponse location =
+        VehicleLocationResponse response =
                 vehicleLocationService.getLatestLocation(vehicleId);
 
-        return ResponseEntity.ok(
-                ApiResponse.<VehicleLocationResponse>builder()
-                        .status(HttpStatus.OK.value())
-                        .message("Latest vehicle location retrieved successfully.")
-                        .data(location)
-                        .timestamp(LocalDateTime.now().toString())
-                        .build()
-        );
+        return ResponseEntity.ok(response);
     }
-    @GetMapping("/{vehicleId}/history")
-    public ResponseEntity<ApiResponse<PageResponse<VehicleLocationResponse>>> getVehicleLocations(
-            @PathVariable UUID vehicleId,
-            @RequestParam(defaultValue = "0")
-            @Min(value = 0, message = "Page must be greater than or equal to 0")
-            int page,
-            @RequestParam(defaultValue = "20")
-            @Min(value = 1, message = "Size must be at least 1")
-            @Max(value = 100, message = "Size must not exceed 100")
-            int size) {
 
-        PageResponse<VehicleLocationResponse> locations =
+    // ==========================
+    // Get Location History
+    // ==========================
+
+    @GetMapping("/{vehicleId}/history")
+    public ResponseEntity<PageResponse<VehicleLocationResponse>>
+            getVehicleLocations(
+                    @PathVariable UUID vehicleId,
+                    @RequestParam(defaultValue = "0")
+                    @Min(
+                            value = 0,
+                            message = "Page must be greater than or equal to 0"
+                    )
+                    int page,
+                    @RequestParam(defaultValue = "20")
+                    @Min(
+                            value = 1,
+                            message = "Size must be at least 1"
+                    )
+                    @Max(
+                            value = 100,
+                            message = "Size must not exceed 100"
+                    )
+                    int size) {
+
+        PageResponse<VehicleLocationResponse> response =
                 vehicleLocationService.getVehicleLocations(
                         vehicleId,
                         page,
                         size
                 );
 
-        return ResponseEntity.ok(
-                ApiResponse.<PageResponse<VehicleLocationResponse>>builder()
-                        .status(HttpStatus.OK.value())
-                        .message("Vehicle location history retrieved successfully.")
-                        .data(locations)
-                        .timestamp(LocalDateTime.now().toString())
-                        .build()
-        );
+        return ResponseEntity.ok(response);
     }
-    
 }

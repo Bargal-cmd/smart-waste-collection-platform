@@ -79,31 +79,7 @@ public class VehicleServiceImpl implements VehicleService {
 
         return vehicleMapper.toResponse(vehicle);
     }
-    @PreAuthorize("hasAuthority('SCOPE_vehicle.read')")
-    @Override
-    public PageResponse<VehicleResponse> getAllVehicles(int page, int size) {
-
-        Pageable pageable = PageRequest.of(page, size);
-
-        Page<Vehicle> vehiclePage =
-                vehicleRepository.findAll(pageable);
-
-        List<VehicleResponse> vehicles =
-                vehiclePage.getContent()
-                        .stream()
-                        .map(vehicleMapper::toResponse)
-                        .toList();
-
-        return new PageResponse<>(
-                vehicles,
-                vehiclePage.getNumber(),
-                vehiclePage.getSize(),
-                vehiclePage.getTotalElements(),
-                vehiclePage.getTotalPages(),
-                vehiclePage.isFirst(),
-                vehiclePage.isLast()
-        );
-    }
+  
     @Override
     @PreAuthorize("hasAuthority('SCOPE_vehicle.write')")
     public VehicleResponse updateVehicle(UUID id, VehicleRequest request) {
@@ -156,55 +132,54 @@ public class VehicleServiceImpl implements VehicleService {
                 .build();
     }
     @PreAuthorize("hasAuthority('SCOPE_vehicle.read')")
-@Override
-public PageResponse<VehicleResponse> getVehicles(
-        int page,
-        int size,
-        VehicleStatus status,
-        String sort) {
+    @Override
+    public PageResponse<VehicleResponse> getVehicles(
+            int page,
+            int size,
+            VehicleStatus status,
+            String sort) {
 
-    String[] sortParams = sort.split(",");
+        String[] sortParams = sort.split(",");
 
-    String sortField = sortParams[0];
+        String sortField = sortParams[0];
 
-    Sort.Direction direction =
-            sortParams.length > 1
-                    ? Sort.Direction.fromString(sortParams[1])
-                    : Sort.Direction.ASC;
+        Sort.Direction direction =
+                sortParams.length > 1
+                        ? Sort.Direction.fromString(sortParams[1])
+                        : Sort.Direction.ASC;
 
-    Pageable pageable = PageRequest.of(
-            page,
-            size,
-            Sort.by(direction, sortField)
-    );
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(direction, sortField)
+        );
 
-    Page<Vehicle> vehiclePage;
+        Page<Vehicle> vehiclePage;
 
-    if (status != null) {
-        vehiclePage =
-                vehicleRepository.findByStatus(status, pageable);
-    } else {
-        vehiclePage =
-                vehicleRepository.findAll(pageable);
+        if (status != null) {
+            vehiclePage =
+                    vehicleRepository.findByStatus(status, pageable);
+        } else {
+            vehiclePage =
+                    vehicleRepository.findAll(pageable);
+        }
+
+        List<VehicleResponse> vehicles =
+                vehiclePage.getContent()
+                        .stream()
+                        .map(vehicleMapper::toResponse)
+                        .toList();
+
+        return new PageResponse<>(
+                vehicles,
+                vehiclePage.getNumber(),
+                vehiclePage.getSize(),
+                vehiclePage.getTotalElements(),
+                vehiclePage.getTotalPages(),
+                vehiclePage.isFirst(),
+                vehiclePage.isLast()
+        );
     }
-
-    List<VehicleResponse> vehicles =
-            vehiclePage.getContent()
-                    .stream()
-                    .map(vehicleMapper::toResponse)
-                    .toList();
-
-    return new PageResponse<>(
-            vehicles,
-            vehiclePage.getNumber(),
-            vehiclePage.getSize(),
-            vehiclePage.getTotalElements(),
-            vehiclePage.getTotalPages(),
-            vehiclePage.isFirst(),
-            vehiclePage.isLast()
-    );
-}
-
 
     @PreAuthorize("hasAuthority('SCOPE_vehicle.write')")
 @Override

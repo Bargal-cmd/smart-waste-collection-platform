@@ -5,6 +5,7 @@ import com.smartwaste.common.kafka.event.DriverEvent;
 import com.smartwaste.driver.dto.request.DriverRequest;
 import com.smartwaste.driver.dto.request.LicenseUpdateRequest;
 import com.smartwaste.driver.dto.response.DriverResponse;
+import com.smartwaste.driver.dto.response.PageResponse;
 import com.smartwaste.driver.entity.Driver;
 import com.smartwaste.driver.exception.DuplicateResourceException;
 import com.smartwaste.driver.exception.ResourceNotFoundException;
@@ -14,6 +15,11 @@ import com.smartwaste.driver.repository.DriverRepository;
 import com.smartwaste.driver.service.DriverService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,11 +69,31 @@ public class DriverServiceImpl implements DriverService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DriverResponse> getAllDrivers() {
-        return driverRepository.findAll()
-                .stream()
-                .map(driverMapper::toResponse)
-                .toList();
+    public PageResponse<DriverResponse> getAllDrivers(
+            int page,
+            int size,
+            String sort) {
+
+        Pageable pageable = createPageable(page, size, sort);
+
+        Page<Driver> driverPage =
+                driverRepository.findAll(pageable);
+
+        List<DriverResponse> content =
+                driverPage.getContent()
+                        .stream()
+                        .map(driverMapper::toResponse)
+                        .toList();
+
+        return PageResponse.<DriverResponse>builder()
+                .content(content)
+                .page(driverPage.getNumber())
+                .size(driverPage.getSize())
+                .totalElements(driverPage.getTotalElements())
+                .totalPages(driverPage.getTotalPages())
+                .first(driverPage.isFirst())
+                .last(driverPage.isLast())
+                .build();
     }
 
     @Override
@@ -155,5 +181,25 @@ public class DriverServiceImpl implements DriverService {
                 .eventType(eventType)
                 .eventTime(LocalDateTime.now())
                 .build();
+    }
+    private Pageable createPageable(
+            int page,
+            int size,
+            String sort) {
+
+        String[] sortParts = sort.split(",");
+
+        String property = sortParts[0];
+
+        Sort.Direction direction =
+                sortParts.length > 1
+                        ? Sort.Direction.fromString(sortParts[1])
+                        : Sort.Direction.ASC;
+
+        return PageRequest.of(
+                page,
+                size,
+                Sort.by(direction, property)
+        );
     }
 }

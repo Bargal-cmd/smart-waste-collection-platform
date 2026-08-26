@@ -3,24 +3,35 @@ package com.smartwaste.notification.service;
 import java.util.List;
 import java.util.UUID;
 
-import com.smartwaste.notification.dto.NotificationRequest;
-import com.smartwaste.notification.dto.NotificationResponse;
+import com.smartwaste.notification.dto.request.NotificationRequest;
+import com.smartwaste.notification.dto.responce.NotificationResponse;
+import com.smartwaste.notification.dto.responce.PageResponse;
 
 public interface NotificationService {
 
     NotificationResponse createNotification(
             NotificationRequest request);
 
-    List<NotificationResponse> getAllNotifications();
+    PageResponse<NotificationResponse> getAllNotifications(
+            int page,
+            int size,
+            String sort);
 
-    NotificationResponse getNotificationById(UUID id);
+    NotificationResponse getNotificationById(
+            UUID id);
 
-    List<NotificationResponse> getNotificationsByRecipient(
-            UUID recipientId);
+    PageResponse<NotificationResponse> getNotificationsByRecipient(
+            UUID recipientId,
+            int page,
+            int size);
 
-    List<NotificationResponse> getUnreadNotifications();
+    PageResponse<NotificationResponse> getUnreadNotifications(
+            int page,
+            int size);
 
-    NotificationResponse markAsRead(UUID id);
+    NotificationResponse markAsRead(
+            UUID id);
 
-    void deleteNotification(UUID id);
+    void deleteNotification(
+            UUID id);
 }

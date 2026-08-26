@@ -4,11 +4,16 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.smartwaste.common.kafka.enums.EventType;
 import com.smartwaste.tracking.dto.request.CreateLocationRequest;
 import com.smartwaste.tracking.dto.response.LocationResponse;
+import com.smartwaste.tracking.dto.response.PageResponse;
 import com.smartwaste.tracking.entity.VehicleLocation;
 import com.smartwaste.tracking.exception.ResourceNotFoundException;
 import com.smartwaste.tracking.kafka.mapper.VehicleLocationEventMapper;
@@ -56,12 +61,40 @@ public class TrackingServiceImpl implements TrackingService {
     }
 
     @Override
-    public List<LocationResponse> getLocationHistory(UUID vehicleId) {
+    public PageResponse<LocationResponse> getLocationHistory(
+            UUID vehicleId,
+            int page,
+            int size) {
 
-        return repository
-                .findByVehicleIdOrderByLocationTimeDesc(vehicleId)
-                .stream()
-                .map(mapper::toResponse)
-                .toList();
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(
+                        Sort.Direction.DESC,
+                        "locationTime"
+                )
+        );
+
+        Page<VehicleLocation> locationPage =
+                repository.findByVehicleId(
+                        vehicleId,
+                        pageable
+                );
+
+        List<LocationResponse> content =
+                locationPage.getContent()
+                        .stream()
+                        .map(mapper::toResponse)
+                        .toList();
+
+        return PageResponse.<LocationResponse>builder()
+                .content(content)
+                .page(locationPage.getNumber())
+                .size(locationPage.getSize())
+                .totalElements(locationPage.getTotalElements())
+                .totalPages(locationPage.getTotalPages())
+                .first(locationPage.isFirst())
+                .last(locationPage.isLast())
+                .build();
     }
 }
