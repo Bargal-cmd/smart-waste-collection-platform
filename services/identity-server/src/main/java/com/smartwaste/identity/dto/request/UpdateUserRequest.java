@@ -7,13 +7,13 @@ import lombok.Data;
 @Data
 public class UpdateUserRequest {
 
-    @NotBlank
-    private String firstName;
+	@NotBlank(message = "First name is required")
+	private String firstName;
 
-    @NotBlank
-    private String lastName;
+	@NotBlank(message = "Last name is required")
+	private String lastName;
 
-    @Email
-    @NotBlank
-    private String email;
+	@Email(message = "Invalid email format")
+	@NotBlank(message = "Email is required")
+	private String email;
 }

@@ -6,4 +6,7 @@ public class Wso2UnavailableException extends RuntimeException {
                                     Throwable cause) {
         super(message, cause);
     }
+    public Wso2UnavailableException(String message) {
+        super(message);
+    }
 }

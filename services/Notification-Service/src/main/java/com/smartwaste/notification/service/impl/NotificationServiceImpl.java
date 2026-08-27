@@ -13,8 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.smartwaste.notification.dto.request.NotificationRequest;
-import com.smartwaste.notification.dto.responce.NotificationResponse;
-import com.smartwaste.notification.dto.responce.PageResponse;
+import com.smartwaste.notification.dto.response.NotificationResponse;
+import com.smartwaste.notification.dto.response.PageResponse;
 import com.smartwaste.notification.entity.Notification;
 import com.smartwaste.notification.enums.NotificationStatus;
 import com.smartwaste.notification.repository.NotificationRepository;

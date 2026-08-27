@@ -61,15 +61,13 @@ public class RoleController {
 
     @PostMapping("/{roleId}/users/{userId}")
     @PreAuthorize("hasAuthority('SCOPE_internal_role_mgt_update')")
-    public ResponseEntity<String> assignRole(
+    public ResponseEntity<Void> assignRole(
             @PathVariable String roleId,
             @PathVariable String userId) {
 
         roleService.assignRole(roleId, userId);
 
-        return ResponseEntity
-                .status(HttpStatus.NO_CONTENT)
-                .build();
+        return ResponseEntity.noContent().build();
     }
 
     // ==========================

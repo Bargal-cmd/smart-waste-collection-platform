@@ -6,6 +6,7 @@ import com.smartwaste.route.enums.RouteStatus;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
 @Data
@@ -22,13 +23,13 @@ public class CreateRouteRequest {
 
     @NotBlank(message = "End location is required")
     private String endLocation;
-
     @NotNull(message = "Total distance is required")
+    @Positive(message = "Total distance must be greater than 0")
     private Double totalDistance;
 
     @NotNull(message = "Estimated duration is required")
+    @Positive(message = "Estimated duration must be greater than 0")
     private Integer estimatedDuration;
-
     private UUID assignedVehicleId;
 
     @NotNull(message = "Status is required")

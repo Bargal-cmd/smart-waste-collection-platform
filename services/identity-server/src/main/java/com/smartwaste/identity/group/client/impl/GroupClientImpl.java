@@ -57,7 +57,7 @@ public class GroupClientImpl implements GroupClient {
         GroupResponse result = new GroupResponse();
         result.setId(response.getId());
         result.setDisplayName(response.getDisplayName());
-        result.setMessage("Group created successfully.");
+        
 
         return result;
     }
@@ -83,7 +83,12 @@ public class GroupClientImpl implements GroupClient {
                         .body(ScimGroupsResponse.class);
 
         List<GroupResponse> groups = new ArrayList<>();
-
+        if (response == null) {
+            throw new Wso2UnavailableException(
+                    "Invalid response received from WSO2 Identity Server"
+                   
+            );
+        }
         if(response!=null && response.getResources()!=null){
 
             for(ScimGroupsResponse.Group group:response.getResources()){

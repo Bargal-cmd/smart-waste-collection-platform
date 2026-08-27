@@ -1,6 +1,4 @@
 package com.smartwaste.assignment.controller;
-
-import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;

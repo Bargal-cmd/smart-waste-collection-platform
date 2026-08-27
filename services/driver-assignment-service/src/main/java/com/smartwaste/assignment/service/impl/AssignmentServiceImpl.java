@@ -51,11 +51,7 @@ public class AssignmentServiceImpl implements AssignmentService {
             throw new DuplicateResourceException("Driver is already assigned.");
         }
 
-        if (repository.existsByVehicleId(request.getVehicleId())) {
-            throw new DuplicateResourceException(
-                    "Vehicle is already assigned.");
-        }
-
+   
         DriverAssignment assignment = mapper.toEntity(request);
 
         DriverAssignment saved = repository.save(assignment);

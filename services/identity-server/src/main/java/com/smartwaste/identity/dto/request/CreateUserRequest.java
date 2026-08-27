@@ -7,19 +7,19 @@ import lombok.Data;
 @Data
 public class CreateUserRequest {
 
-    @NotBlank
-    private String username;
+	@NotBlank(message = "Username is required")
+	private String username;
 
-    @NotBlank
-    private String password;
+	@NotBlank(message = "Password is required")
+	private String password;
 
-    @NotBlank
-    private String firstName;
+	@NotBlank(message = "First name is required")
+	private String firstName;
 
-    @NotBlank
-    private String lastName;
+	@NotBlank(message = "Last name is required")
+	private String lastName;
 
-    @Email
-    @NotBlank
-    private String email;
+	@Email(message = "Invalid email format")
+	@NotBlank(message = "Email is required")
+	private String email;
 }

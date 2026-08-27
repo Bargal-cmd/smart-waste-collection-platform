@@ -82,7 +82,6 @@ public class UserController {
 
         return ResponseEntity.ok(response);
     }
-
     // ==========================
     // Update User
     // ==========================
@@ -116,17 +115,14 @@ public class UserController {
     // ==========================
     // Reset Password
     // ==========================
-
     @PostMapping("/{id}/reset-password")
     @PreAuthorize("hasAuthority('SCOPE_internal_user_mgt_update')")
-    public ResponseEntity<String> resetPassword(
+    public ResponseEntity<Void> resetPassword(
             @PathVariable String id,
             @Valid @RequestBody ResetPasswordRequest request) {
 
         userService.resetPassword(id, request);
 
-        return ResponseEntity.ok(
-                "Password reset successfully."
-        );
+        return ResponseEntity.noContent().build();
     }
 }

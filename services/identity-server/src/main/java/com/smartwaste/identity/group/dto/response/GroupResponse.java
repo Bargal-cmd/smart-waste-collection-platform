@@ -9,5 +9,5 @@ public class GroupResponse {
 
     private String displayName;
 
-    private String message;
+
 }

@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import org.springframework.stereotype.Component;
 
 import com.smartwaste.notification.dto.request.NotificationRequest;
-import com.smartwaste.notification.dto.responce.NotificationResponse;
+import com.smartwaste.notification.dto.response.NotificationResponse;
 import com.smartwaste.notification.entity.Notification;
 import com.smartwaste.notification.enums.NotificationStatus;
 

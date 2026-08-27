@@ -6,7 +6,7 @@ import lombok.Data;
 @Data
 public class ResetPasswordRequest {
 
-    @NotBlank
-    private String password;
+	@NotBlank(message = "Password is required")
+	private String password;
 
 }

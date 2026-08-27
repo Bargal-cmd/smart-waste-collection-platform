@@ -1,4 +1,4 @@
-package com.smartwaste.notification.dto.responce;
+package com.smartwaste.notification.dto.response;
 
 import java.util.List;
 

@@ -16,8 +16,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.smartwaste.notification.dto.request.NotificationRequest;
-import com.smartwaste.notification.dto.responce.NotificationResponse;
-import com.smartwaste.notification.dto.responce.PageResponse;
+import com.smartwaste.notification.dto.response.NotificationResponse;
+import com.smartwaste.notification.dto.response.PageResponse;
 import com.smartwaste.notification.service.NotificationService;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

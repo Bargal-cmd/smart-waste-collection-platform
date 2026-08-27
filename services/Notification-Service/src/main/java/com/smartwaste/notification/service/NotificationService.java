@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.UUID;
 
 import com.smartwaste.notification.dto.request.NotificationRequest;
-import com.smartwaste.notification.dto.responce.NotificationResponse;
-import com.smartwaste.notification.dto.responce.PageResponse;
+import com.smartwaste.notification.dto.response.NotificationResponse;
+import com.smartwaste.notification.dto.response.PageResponse;
 
 public interface NotificationService {
 
