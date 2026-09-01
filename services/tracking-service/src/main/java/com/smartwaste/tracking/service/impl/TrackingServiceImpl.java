@@ -21,6 +21,7 @@ import com.smartwaste.tracking.kafka.producer.VehicleLocationEventProducer;
 import com.smartwaste.tracking.mapper.VehicleLocationMapper;
 import com.smartwaste.tracking.repository.VehicleLocationRepository;
 import com.smartwaste.tracking.service.TrackingService;
+import com.smartwaste.tracking.websocket.LocationWebSocketPublisher;
 
 import lombok.RequiredArgsConstructor;
 
@@ -32,7 +33,7 @@ public class TrackingServiceImpl implements TrackingService {
     private final VehicleLocationMapper mapper;
     private final VehicleLocationEventMapper eventMapper;
     private final VehicleLocationEventProducer producer;
-
+    private final LocationWebSocketPublisher locationWebSocketPublisher;
     @Override
     public LocationResponse updateLocation(CreateLocationRequest request) {
 
@@ -44,11 +45,18 @@ public class TrackingServiceImpl implements TrackingService {
         VehicleLocation saved = repository.save(entity);
 
         producer.publishLocationEvent(
-                eventMapper.toEvent(saved, EventType.LOCATION_UPDATED));
+                eventMapper.toEvent(
+                        saved,
+                        EventType.LOCATION_UPDATED
+                )
+        );
 
-        return mapper.toResponse(saved);
+        LocationResponse response = mapper.toResponse(saved);
+
+        locationWebSocketPublisher.publishLocation(response);
+
+        return response;
     }
-
     @Override
     public LocationResponse getCurrentLocation(UUID vehicleId) {
 

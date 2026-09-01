@@ -49,13 +49,14 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
 
                         // Swagger
-                        .requestMatchers(
-                        		"/swagger-ui/**",
-                                "/v3/api-docs",
-                                "/v3/api-docs/**",
-                                "/swagger-ui.html",
-                                "/actuator/health"
-                        ).permitAll()
+                		.requestMatchers(
+                		        "/swagger-ui/**",
+                		        "/v3/api-docs",
+                		        "/v3/api-docs/**",
+                		        "/swagger-ui.html",
+                		        "/actuator/health",
+                		        "/ws/tracking"
+                		).permitAll()
 
                      // Tracking API
                         .requestMatchers(HttpMethod.GET, "/api/v1/tracking/**")
@@ -64,6 +65,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/tracking/**")
                         .hasAuthority("SCOPE_tracking.write")
                         // All other requests require authentication
+                        .requestMatchers( HttpMethod.POST, "/api/v1/tracking" )
+                        .hasAuthority("SCOPE_tracking.write")
                         .anyRequest()
                         .authenticated()
                 )
