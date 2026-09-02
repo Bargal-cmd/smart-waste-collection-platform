@@ -43,7 +43,7 @@ public class SecurityConfig {
             JwtDecoder jwtDecoder,
             JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
 
-        http
+                 http
                 .csrf(AbstractHttpConfigurer::disable)
 
                 .authorizeHttpRequests(auth -> auth
@@ -69,7 +69,19 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/routes/**")
                         .hasAuthority("SCOPE_route.write")
-                        // All other requests require authentication
+                        
+                     // Geofence API
+                        .requestMatchers(HttpMethod.GET, "/api/v1/geofences/**")
+                        .hasAuthority("SCOPE_route.read")
+
+                        .requestMatchers(HttpMethod.POST, "/api/v1/geofences/**")
+                        .hasAuthority("SCOPE_route.write")
+
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/geofences/**")
+                        .hasAuthority("SCOPE_route.write")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/geofences/**")
+                        .hasAuthority("SCOPE_route.write")
                         .anyRequest()
                         .authenticated()
                 )
