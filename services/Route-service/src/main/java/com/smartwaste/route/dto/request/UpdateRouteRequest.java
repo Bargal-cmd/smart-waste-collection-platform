@@ -33,5 +33,8 @@ public class UpdateRouteRequest {
 
     @NotNull(message = "Status is required")
     private RouteStatus status;
+    
+    @NotNull(message = "Area ID is required")
+    private UUID areaId;
 
 }

@@ -14,12 +14,16 @@ import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
+
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 
+import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 import org.springframework.kafka.support.serializer.JsonDeserializer;
 
 import org.springframework.util.backoff.FixedBackOff;
+
+import com.smartwaste.common.kafka.geofence.GeofenceTransitionEvent;
 
 @Configuration
 public class KafkaConsumerConfig {
@@ -29,6 +33,11 @@ public class KafkaConsumerConfig {
 
     @Value("${spring.kafka.consumer.group-id}")
     private String groupId;
+
+
+    // =========================================================
+    // NORMAL KAFKA CONSUMER
+    // =========================================================
 
     @Bean
     public ConsumerFactory<String, Object> consumerFactory() {
@@ -78,8 +87,12 @@ public class KafkaConsumerConfig {
         return new DefaultKafkaConsumerFactory<>(props);
     }
 
-    // Normal Kafka consumer error handler
-    // 3 retries + DLT
+
+    // =========================================================
+    // COMMON ERROR HANDLER
+    // 3 RETRIES + DLT
+    // =========================================================
+
     @Bean
     public DefaultErrorHandler kafkaErrorHandler(
             KafkaTemplate<String, Object> kafkaTemplate) {
@@ -96,7 +109,11 @@ public class KafkaConsumerConfig {
         );
     }
 
-    // Normal Kafka listener
+
+    // =========================================================
+    // NORMAL KAFKA LISTENER
+    // =========================================================
+
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, Object>
             kafkaListenerContainerFactory(
@@ -106,13 +123,22 @@ public class KafkaConsumerConfig {
         ConcurrentKafkaListenerContainerFactory<String, Object> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
 
-        factory.setConsumerFactory(consumerFactory);
-        factory.setCommonErrorHandler(kafkaErrorHandler);
+        factory.setConsumerFactory(
+                consumerFactory
+        );
+
+        factory.setCommonErrorHandler(
+                kafkaErrorHandler
+        );
 
         return factory;
     }
 
-    // DLT listener
+
+    // =========================================================
+    // GENERIC DLT LISTENER
+    // =========================================================
+
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, Object>
             kafkaDltListenerContainerFactory(
@@ -121,15 +147,195 @@ public class KafkaConsumerConfig {
         ConcurrentKafkaListenerContainerFactory<String, Object> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
 
-        factory.setConsumerFactory(consumerFactory);
+        factory.setConsumerFactory(
+                consumerFactory
+        );
 
-        // No retry and no publishing back to the same DLT
+        // No retry
+        // No publishing back to DLT
+
         DefaultErrorHandler dltErrorHandler =
                 new DefaultErrorHandler(
                         new FixedBackOff(0L, 0L)
                 );
 
-        factory.setCommonErrorHandler(dltErrorHandler);
+        factory.setCommonErrorHandler(
+                dltErrorHandler
+        );
+
+        return factory;
+    }
+
+
+    // =========================================================
+    // GEOFENCE TRANSITION CONSUMER
+    // =========================================================
+
+    @Bean
+    public ConsumerFactory<String, GeofenceTransitionEvent>
+            geofenceTransitionConsumerFactory() {
+
+        Map<String, Object> props = new HashMap<>();
+
+        props.put(
+                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
+                bootstrapServers
+        );
+
+        props.put(
+                ConsumerConfig.GROUP_ID_CONFIG,
+                "notification-geofence"
+        );
+
+        props.put(
+                ConsumerConfig.AUTO_OFFSET_RESET_CONFIG,
+                "earliest"
+        );
+
+        props.put(
+                ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
+                StringDeserializer.class
+        );
+
+        // ErrorHandlingDeserializer handles
+        // malformed/invalid JSON before listener invocation.
+
+        props.put(
+                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
+                ErrorHandlingDeserializer.class
+        );
+
+        // Actual JSON deserializer
+
+        props.put(
+                ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS,
+                JsonDeserializer.class
+        );
+
+        props.put(
+                JsonDeserializer.TRUSTED_PACKAGES,
+                "com.smartwaste.common.kafka.geofence"
+        );
+
+        props.put(
+                JsonDeserializer.VALUE_DEFAULT_TYPE,
+                GeofenceTransitionEvent.class.getName()
+        );
+
+        props.put(
+                JsonDeserializer.USE_TYPE_INFO_HEADERS,
+                false
+        );
+
+        return new DefaultKafkaConsumerFactory<>(props);
+    }
+
+
+    // =========================================================
+    // GEOFENCE TRANSITION LISTENER
+    // =========================================================
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<
+            String, GeofenceTransitionEvent>
+            geofenceTransitionKafkaListenerContainerFactory(
+                    ConsumerFactory<String, GeofenceTransitionEvent>
+                            geofenceTransitionConsumerFactory,
+                    DefaultErrorHandler kafkaErrorHandler) {
+
+        ConcurrentKafkaListenerContainerFactory<
+                String, GeofenceTransitionEvent> factory =
+                new ConcurrentKafkaListenerContainerFactory<>();
+
+        factory.setConsumerFactory(
+                geofenceTransitionConsumerFactory
+        );
+
+        factory.setCommonErrorHandler(
+                kafkaErrorHandler
+        );
+
+        return factory;
+    }
+  @Bean
+public ConsumerFactory<String, GeofenceTransitionEvent>
+        geofenceTransitionDltConsumerFactory() {
+
+    Map<String, Object> props = new HashMap<>();
+
+    props.put(
+        ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
+        bootstrapServers
+    );
+
+    props.put(
+        ConsumerConfig.GROUP_ID_CONFIG,
+        "notification-geofence-dlt"
+    );
+
+    props.put(
+        ConsumerConfig.AUTO_OFFSET_RESET_CONFIG,
+        "earliest"
+    );
+
+    props.put(
+        ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
+        StringDeserializer.class
+    );
+
+    // IMPORTANT
+    props.put(
+        ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
+        ErrorHandlingDeserializer.class
+    );
+
+    // Actual JSON deserializer
+    props.put(
+        ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS,
+        JsonDeserializer.class
+    );
+
+    props.put(
+        JsonDeserializer.TRUSTED_PACKAGES,
+        "com.smartwaste.common.kafka.geofence"
+    );
+
+    props.put(
+        JsonDeserializer.VALUE_DEFAULT_TYPE,
+        GeofenceTransitionEvent.class.getName()
+    );
+
+    props.put(
+        JsonDeserializer.USE_TYPE_INFO_HEADERS,
+        false
+    );
+
+    return new DefaultKafkaConsumerFactory<>(props);
+}
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<
+            String, GeofenceTransitionEvent>
+            geofenceTransitionDltKafkaListenerContainerFactory(
+                    ConsumerFactory<String, GeofenceTransitionEvent>
+                            geofenceTransitionDltConsumerFactory) {
+
+        ConcurrentKafkaListenerContainerFactory<
+                String, GeofenceTransitionEvent> factory =
+                new ConcurrentKafkaListenerContainerFactory<>();
+
+        factory.setConsumerFactory(
+                geofenceTransitionDltConsumerFactory
+        );
+
+        // DLT message ko retry nahi karna
+        DefaultErrorHandler dltErrorHandler =
+                new DefaultErrorHandler(
+                        new FixedBackOff(0L, 0L)
+                );
+
+        factory.setCommonErrorHandler(
+                dltErrorHandler
+        );
 
         return factory;
     }

@@ -16,10 +16,13 @@ import com.smartwaste.tracking.dto.response.LocationResponse;
 import com.smartwaste.tracking.dto.response.PageResponse;
 import com.smartwaste.tracking.entity.VehicleLocation;
 import com.smartwaste.tracking.exception.ResourceNotFoundException;
+import com.smartwaste.tracking.geofence.GeofenceDetector;
 import com.smartwaste.tracking.kafka.mapper.VehicleLocationEventMapper;
 import com.smartwaste.tracking.kafka.producer.VehicleLocationEventProducer;
 import com.smartwaste.tracking.mapper.VehicleLocationMapper;
 import com.smartwaste.tracking.repository.VehicleLocationRepository;
+import com.smartwaste.tracking.route.RouteCache;
+import com.smartwaste.tracking.route.model.RouteData;
 import com.smartwaste.tracking.service.TrackingService;
 import com.smartwaste.tracking.websocket.LocationWebSocketPublisher;
 
@@ -34,15 +37,28 @@ public class TrackingServiceImpl implements TrackingService {
     private final VehicleLocationEventMapper eventMapper;
     private final VehicleLocationEventProducer producer;
     private final LocationWebSocketPublisher locationWebSocketPublisher;
-    @Override
-    public LocationResponse updateLocation(CreateLocationRequest request) {
+    private final GeofenceDetector geofenceDetector;
+    private final RouteCache routeCache;
 
-        VehicleLocation entity = mapper.toEntity(request);
+    @Override
+    public LocationResponse updateLocation(
+            CreateLocationRequest request) {
+
+        VehicleLocation entity =
+                mapper.toEntity(request);
 
         entity.setLocationTime(LocalDateTime.now());
         entity.setUpdatedAt(LocalDateTime.now());
 
-        VehicleLocation saved = repository.save(entity);
+        VehicleLocation saved =
+                repository.save(entity);
+
+        // Geofence ENTER / EXIT detection
+        geofenceDetector.detect(
+                saved.getVehicleId(),
+                saved.getLatitude(),
+                saved.getLongitude()
+        );
 
         producer.publishLocationEvent(
                 eventMapper.toEvent(
@@ -51,20 +67,27 @@ public class TrackingServiceImpl implements TrackingService {
                 )
         );
 
-        LocationResponse response = mapper.toResponse(saved);
+        LocationResponse response =
+                mapper.toResponse(saved);
 
         locationWebSocketPublisher.publishLocation(response);
 
         return response;
     }
-    @Override
-    public LocationResponse getCurrentLocation(UUID vehicleId) {
 
-        VehicleLocation location = repository
-                .findTopByVehicleIdOrderByLocationTimeDesc(vehicleId)
-                .orElseThrow(() ->
-                new ResourceNotFoundException(
-                        "Location not found for vehicle: " + vehicleId));
+    @Override
+    public LocationResponse getCurrentLocation(
+            UUID vehicleId) {
+
+        VehicleLocation location =
+                repository
+                        .findTopByVehicleIdOrderByLocationTimeDesc(
+                                vehicleId)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Location not found for vehicle: "
+                                                + vehicleId));
+
         return mapper.toResponse(location);
     }
 
@@ -74,14 +97,15 @@ public class TrackingServiceImpl implements TrackingService {
             int page,
             int size) {
 
-        Pageable pageable = PageRequest.of(
-                page,
-                size,
-                Sort.by(
-                        Sort.Direction.DESC,
-                        "locationTime"
-                )
-        );
+        Pageable pageable =
+                PageRequest.of(
+                        page,
+                        size,
+                        Sort.by(
+                                Sort.Direction.DESC,
+                                "locationTime"
+                        )
+                );
 
         Page<VehicleLocation> locationPage =
                 repository.findByVehicleId(
@@ -104,5 +128,40 @@ public class TrackingServiceImpl implements TrackingService {
                 .first(locationPage.isFirst())
                 .last(locationPage.isLast())
                 .build();
+    }
+
+    @Override
+    public PageResponse<LocationResponse> getCurrentLocationsByArea(
+            UUID areaId) {
+
+        List<RouteData> routes =
+                routeCache.findByAreaId(areaId);
+
+        List<LocationResponse> locations =
+                routes.stream()
+                        .map(RouteData::getAssignedVehicleId)
+                        .filter(vehicleId -> vehicleId != null)
+                        .distinct()
+                        .map(this::findCurrentLocation)
+                        .flatMap(java.util.Optional::stream)
+                        .toList();
+
+        return PageResponse.<LocationResponse>builder()
+                .content(locations)
+                .page(0)
+                .size(locations.size())
+                .totalElements(locations.size())
+                .totalPages(locations.isEmpty() ? 0 : 1)
+                .first(true)
+                .last(true)
+                .build();
+    }
+
+    private java.util.Optional<LocationResponse> findCurrentLocation(
+            UUID vehicleId) {
+
+        return repository
+                .findTopByVehicleIdOrderByLocationTimeDesc(vehicleId)
+                .map(mapper::toResponse);
     }
 }

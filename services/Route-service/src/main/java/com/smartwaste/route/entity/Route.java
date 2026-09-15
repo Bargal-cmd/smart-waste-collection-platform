@@ -47,6 +47,9 @@ public class Route {
 
     @Column(name = "estimated_duration", nullable = false)
     private Integer estimatedDuration;
+    
+    @Column(name = "area_id", nullable = false)
+    private UUID areaId;
 
     @Column(name = "assigned_vehicle_id")
     private UUID assignedVehicleId;

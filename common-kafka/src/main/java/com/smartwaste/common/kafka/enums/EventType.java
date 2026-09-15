@@ -29,5 +29,14 @@ public enum EventType {
     // Notification Events
     NOTIFICATION_CREATED,
     NOTIFICATION_SENT,
-    NOTIFICATION_FAILED
+    NOTIFICATION_FAILED,
+    
+ // Geofence Events
+
+    GEOFENCE_CREATED,
+    GEOFENCE_UPDATED,
+    GEOFENCE_DELETED,
+
+    GEOFENCE_ENTERED,
+    GEOFENCE_EXITED,
 }

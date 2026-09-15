@@ -20,5 +20,11 @@ public final class KafkaTopics {
     public static final String NOTIFICATION_EVENTS = "notification-events";
     
     public static final String VEHICLE_LOCATION_DLT = "vehicle-location-dlt";
+    public static final String GEOFENCE_EVENTS = "geofence-events";
+    public static final String TRACKING_GEOFENCE = "tracking-geofence";
+    public static final String GEOFENCE_TRANSITION_EVENTS ="geofence-transition-events";
+
+	public static final String GEOFENCE_TRANSITION_EVENTS_DLT = "geofence-transition-events-dlt";
+	public static final String ROUTE_GEOFENCE_EVENTS = "route-geofence-events";
     
 }

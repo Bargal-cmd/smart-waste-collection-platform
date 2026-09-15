@@ -1,5 +1,5 @@
-
 package com.smartwaste.common.kafka.event;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -30,6 +30,8 @@ public class RouteEvent {
 
     private Integer estimatedDuration;
 
+    private UUID areaId;
+
     private UUID assignedVehicleId;
 
     private String status;
@@ -37,5 +39,4 @@ public class RouteEvent {
     private EventType eventType;
 
     private LocalDateTime eventTime;
-
 }

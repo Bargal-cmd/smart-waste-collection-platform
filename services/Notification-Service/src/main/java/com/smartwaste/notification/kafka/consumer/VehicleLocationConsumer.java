@@ -20,7 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class VehicleLocationConsumer {
 
-    private static final String REQUEST_ID_HEADER = "X-Request-ID";
+    private static final String CORRELATION_ID_HEADER = "correlationId";
 
     private final NotificationEventService notificationEventService;
 
@@ -33,29 +33,28 @@ public class VehicleLocationConsumer {
 
         VehicleLocationEvent event = record.value();
 
-        String requestId = null;
+        String correlationId = null;
 
         var header = record.headers()
-                .lastHeader(REQUEST_ID_HEADER);
+                .lastHeader(CORRELATION_ID_HEADER);
 
         if (header != null) {
-            requestId = new String(
+            correlationId = new String(
                     header.value(),
                     StandardCharsets.UTF_8
             );
         }
 
         try {
-
-            if (requestId != null && !requestId.isBlank()) {
-                MDC.put("requestId", requestId);
+            if (correlationId != null && !correlationId.isBlank()) {
+                MDC.put("requestId", correlationId);
             }
 
             log.info(
-                    "Received Vehicle Location Event: eventId={}, vehicleId={}, requestId={}",
+                    "Received Vehicle Location Event: eventId={}, vehicleId={}, correlationId={}",
                     event.getEventId(),
                     event.getVehicleId(),
-                    requestId
+                    correlationId
             );
 
             notificationEventService

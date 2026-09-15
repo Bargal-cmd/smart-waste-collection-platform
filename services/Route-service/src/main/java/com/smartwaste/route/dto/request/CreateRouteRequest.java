@@ -30,9 +30,14 @@ public class CreateRouteRequest {
     @NotNull(message = "Estimated duration is required")
     @Positive(message = "Estimated duration must be greater than 0")
     private Integer estimatedDuration;
+    
+    @NotNull(message = "Area ID is required")
+    private UUID areaId;
+
     private UUID assignedVehicleId;
 
     @NotNull(message = "Status is required")
     private RouteStatus status;
+    
 
 }

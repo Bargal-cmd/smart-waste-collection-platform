@@ -99,4 +99,17 @@ public class TrackingController {
 
         return ResponseEntity.ok(response);
     }
+ // ==========================
+ // Get Current Locations by Area
+ // ==========================
+
+ @GetMapping("/areas/{areaId}/vehicles")
+ public ResponseEntity<PageResponse<LocationResponse>> getCurrentLocationsByArea(
+         @PathVariable UUID areaId) {
+
+     PageResponse<LocationResponse> response =
+             trackingService.getCurrentLocationsByArea(areaId);
+
+     return ResponseEntity.ok(response);
+ }
 }

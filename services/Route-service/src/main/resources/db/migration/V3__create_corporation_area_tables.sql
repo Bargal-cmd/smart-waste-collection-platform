@@ -26,3 +26,11 @@ CREATE INDEX idx_area_corporation_id
 
 CREATE INDEX idx_area_active
     ON area(active);
+
+ALTER TABLE route
+ADD CONSTRAINT fk_route_area
+FOREIGN KEY (area_id)
+REFERENCES area(id);
+
+CREATE INDEX idx_route_area_id
+    ON route(area_id);

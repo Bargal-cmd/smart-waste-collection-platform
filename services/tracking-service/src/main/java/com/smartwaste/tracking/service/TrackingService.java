@@ -18,4 +18,6 @@ public interface TrackingService {
             UUID vehicleId,
             int page,
             int size);
+    PageResponse<LocationResponse> getCurrentLocationsByArea(
+            UUID areaId);
 }

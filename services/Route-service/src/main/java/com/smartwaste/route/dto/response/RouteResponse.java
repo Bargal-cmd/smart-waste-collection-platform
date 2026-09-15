@@ -13,6 +13,8 @@ import lombok.Data;
 public class RouteResponse {
 
     private UUID id;
+    
+
 
     private String routeCode;
 
@@ -25,6 +27,8 @@ public class RouteResponse {
     private Double totalDistance;
 
     private Integer estimatedDuration;
+    
+    private UUID areaId;
 
     private UUID assignedVehicleId;
 

@@ -5,7 +5,8 @@ import lombok.Data;
 
 @Data
 public class CreateGroupRequest {
-
-    @NotBlank
-    private String displayName;
+	
+	@NotBlank(message = "Display name is required")
+	private String displayName;
+	
 }

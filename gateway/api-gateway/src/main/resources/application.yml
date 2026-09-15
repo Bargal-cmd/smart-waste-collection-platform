@@ -26,7 +26,7 @@ spring:
             - id: vehicle-service
               uri: http://localhost:8081
               predicates:
-                - Path=/api/v1/vehicles/**
+                - Path=/api/v1/vehicles/**,/api/v1/vehicle-locations/**
               filters:
                 - RequestId
                 - CircuitBreaker=vehicleServiceCircuitBreaker
@@ -50,7 +50,7 @@ spring:
             - id: route-service
               uri: http://localhost:8085
               predicates:
-                - Path=/api/v1/routes/**
+                 - Path=/api/v1/routes/**,/api/v1/geofences/**,/api/v1/corporations/**,/api/v1/areas/**
               filters:
                 - RequestId
                 - CircuitBreaker=routeServiceCircuitBreaker
@@ -128,7 +128,9 @@ spring:
 # =========================
 
 resilience4j:
+
   circuitbreaker:
+
     instances:
 
       driverServiceCircuitBreaker:
@@ -191,6 +193,27 @@ resilience4j:
         permittedNumberOfCallsInHalfOpenState: 3
         automaticTransitionFromOpenToHalfOpenEnabled: true
 
+  timelimiter:
+
+    instances:
+
+      driverServiceCircuitBreaker:
+        timeoutDuration: 5s
+
+      vehicleServiceCircuitBreaker:
+        timeoutDuration: 5s
+
+      assignmentServiceCircuitBreaker:
+        timeoutDuration: 5s
+
+      notificationServiceCircuitBreaker:
+        timeoutDuration: 5s
+
+      routeServiceCircuitBreaker:
+        timeoutDuration: 5s
+
+      trackingServiceCircuitBreaker:
+        timeoutDuration: 5s
 
 # =========================
 # Actuator

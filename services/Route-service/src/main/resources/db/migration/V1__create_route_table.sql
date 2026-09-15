@@ -13,6 +13,8 @@ CREATE TABLE route (
     total_distance DOUBLE PRECISION NOT NULL,
 
     estimated_duration INTEGER NOT NULL,
+    
+    area_id UUID NOT NULL,
 
     assigned_vehicle_id UUID,
 

@@ -58,6 +58,7 @@ public class VehicleLocationServiceImpl implements VehicleLocationService {
 
         VehicleLocationEvent event =
                 VehicleLocationEvent.builder()
+                        .eventId(UUID.randomUUID())
                         .vehicleId(savedEntity.getVehicleId())
                         .latitude(savedEntity.getLatitude())
                         .longitude(savedEntity.getLongitude())

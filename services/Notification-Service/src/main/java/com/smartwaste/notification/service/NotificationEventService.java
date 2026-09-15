@@ -18,6 +18,8 @@ import com.smartwaste.notification.enums.NotificationStatus;
 import com.smartwaste.notification.enums.NotificationType;
 import com.smartwaste.notification.repository.NotificationRepository;
 import com.smartwaste.notification.repository.ProcessedKafkaEventRepository;
+import com.smartwaste.common.kafka.geofence.GeofenceTransitionEvent;
+import com.smartwaste.common.kafka.enums.EventType;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -196,4 +198,104 @@ public class NotificationEventService {
                 event.getEventType()
         );
     }
+@Transactional
+public void processGeofenceTransitionEvent(
+        GeofenceTransitionEvent event) {
+
+    UUID eventId = event.getEventId();
+
+    if (eventId == null) {
+        throw new IllegalArgumentException(
+                "Geofence transition eventId must not be null");
+    }
+
+    if (processedEventRepository.existsByEventId(eventId)) {
+
+        log.info(
+                "Duplicate Geofence Kafka event ignored: " +
+                "eventId={}, vehicleId={}, eventType={}",
+                eventId,
+                event.getVehicleId(),
+                event.getEventType()
+        );
+
+        return;
+    }
+
+    Notification notification;
+
+    if (event.getEventType() == EventType.GEOFENCE_ENTERED) {
+
+        notification = Notification.builder()
+                .title("Vehicle Entered Geofence")
+                .message(
+                        "Vehicle "
+                        + event.getVehicleId()
+                        + " entered geofence "
+                        + event.getGeofenceName()
+                        + "."
+                )
+                .type(NotificationType.VEHICLE)
+                .status(NotificationStatus.UNREAD)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+    } else if (event.getEventType() == EventType.GEOFENCE_EXITED) {
+
+        notification = Notification.builder()
+                .title("Vehicle Exited Geofence")
+                .message(
+                        "Vehicle "
+                        + event.getVehicleId()
+                        + " exited geofence "
+                        + event.getGeofenceName()
+                        + "."
+                )
+                .type(NotificationType.VEHICLE)
+                .status(NotificationStatus.UNREAD)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+    } else {
+
+        log.warn(
+                "Unsupported Geofence transition event: eventType={}",
+                event.getEventType()
+        );
+
+        return;
+    }
+
+    notificationRepository.save(notification);
+
+    try {
+
+        processedEventRepository.saveAndFlush(
+                ProcessedKafkaEvent.builder()
+                        .eventId(eventId)
+                        .processedAt(LocalDateTime.now())
+                        .build()
+        );
+
+    } catch (DataIntegrityViolationException ex) {
+
+        log.info(
+                "Duplicate Geofence Kafka event detected by " +
+                "database constraint: eventId={}, vehicleId={}",
+                eventId,
+                event.getVehicleId()
+        );
+
+        throw ex;
+    }
+
+    log.info(
+            "Geofence transition notification created: " +
+            "eventId={}, vehicleId={}, geofenceId={}, eventType={}",
+            eventId,
+            event.getVehicleId(),
+            event.getGeofenceId(),
+            event.getEventType()
+    );
+}
 }

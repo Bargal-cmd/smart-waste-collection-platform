@@ -11,7 +11,9 @@ import com.smartwaste.route.entity.Route;
 @Component
 public class RouteEventMapper {
 
-    public RouteEvent toRouteEvent(Route route, EventType eventType) {
+    public RouteEvent toRouteEvent(
+            Route route,
+            EventType eventType) {
 
         return RouteEvent.builder()
                 .routeId(route.getId())
@@ -21,6 +23,7 @@ public class RouteEventMapper {
                 .endLocation(route.getEndLocation())
                 .totalDistance(route.getTotalDistance())
                 .estimatedDuration(route.getEstimatedDuration())
+                .areaId(route.getAreaId())
                 .assignedVehicleId(route.getAssignedVehicleId())
                 .status(route.getStatus().name())
                 .eventType(eventType)

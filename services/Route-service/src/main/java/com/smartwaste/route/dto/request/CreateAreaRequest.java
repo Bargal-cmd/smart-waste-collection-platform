@@ -20,4 +20,7 @@ public class CreateAreaRequest {
 
     @NotNull(message = "Corporation ID is required")
     private UUID corporationId;
+    
+    @NotNull(message = "Area ID is required")
+    private UUID areaId;
 }

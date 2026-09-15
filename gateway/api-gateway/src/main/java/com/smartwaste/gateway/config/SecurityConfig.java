@@ -239,7 +239,35 @@ public class SecurityConfig {
                                 "/api/v1/notifications/**"
                         ).hasAuthority("SCOPE_notification.write")
 
+                     // Corporation API
 
+                        .requestMatchers(HttpMethod.GET, "/api/v1/corporations/**")
+                        .hasAuthority("SCOPE_route.read")
+
+                        .requestMatchers(HttpMethod.POST, "/api/v1/corporations/**")
+                        .hasAuthority("SCOPE_route.write")
+
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/corporations/**")
+                        .hasAuthority("SCOPE_route.write")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/corporations/**")
+                        .hasAuthority("SCOPE_route.write")
+
+                        // Area API
+
+                        .requestMatchers(HttpMethod.GET, "/api/v1/areas/**")
+                        .hasAuthority("SCOPE_route.read")
+
+                        .requestMatchers(HttpMethod.POST, "/api/v1/areas/**")
+                        .hasAuthority("SCOPE_route.write")
+
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/areas/**")
+                        .hasAuthority("SCOPE_route.write")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/areas/**")
+                        .hasAuthority("SCOPE_route.write")
+
+                      
                         // ================= Any Other Request =================
                         .anyRequest().authenticated()
                 		)

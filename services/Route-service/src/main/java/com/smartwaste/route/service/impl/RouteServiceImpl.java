@@ -22,6 +22,7 @@ import com.smartwaste.route.exception.ResourceNotFoundException;
 import com.smartwaste.route.kafka.mapper.RouteEventMapper;
 import com.smartwaste.route.kafka.producer.RouteEventProducer;
 import com.smartwaste.route.mapper.RouteMapper;
+import com.smartwaste.route.repository.AreaRepository;
 import com.smartwaste.route.repository.RouteRepository;
 import com.smartwaste.route.service.RouteService;
 
@@ -35,6 +36,7 @@ import lombok.extern.slf4j.Slf4j;
 public class RouteServiceImpl implements RouteService {
 
     private final RouteRepository repository;
+    private final AreaRepository areaRepository;
     private final RouteMapper mapper;
     private final RouteEventProducer routeEventProducer;
     private final RouteEventMapper routeEventMapper;
@@ -46,8 +48,16 @@ public class RouteServiceImpl implements RouteService {
 
         if (repository.existsByRouteCode(request.getRouteCode())) {
             throw new DuplicateResourceException(
-                    "Route already exists with code : " + request.getRouteCode());
+                    "Route already exists with code : "
+                            + request.getRouteCode());
         }
+
+        // Validate Area
+        areaRepository.findById(request.getAreaId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Area not found : "
+                                        + request.getAreaId()));
 
         Route route = mapper.toEntity(request);
 
@@ -57,9 +67,14 @@ public class RouteServiceImpl implements RouteService {
         Route savedRoute = repository.save(route);
 
         routeEventProducer.publishRouteEvent(
-                routeEventMapper.toRouteEvent(savedRoute, EventType.ROUTE_CREATED));
+                routeEventMapper.toRouteEvent(
+                        savedRoute,
+                        EventType.ROUTE_CREATED));
 
-        log.info("Route created successfully : {}", savedRoute.getId());
+        log.info(
+                "Route created successfully : {}, areaId : {}",
+                savedRoute.getId(),
+                savedRoute.getAreaId());
 
         return mapper.toResponse(savedRoute);
     }
@@ -70,7 +85,8 @@ public class RouteServiceImpl implements RouteService {
 
         Route route = repository.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Route not found : " + id));
+                        new ResourceNotFoundException(
+                                "Route not found : " + id));
 
         return mapper.toResponse(route);
     }
@@ -105,11 +121,14 @@ public class RouteServiceImpl implements RouteService {
     }
 
     @Override
-    public RouteResponse updateRoute(UUID id, UpdateRouteRequest request) {
+    public RouteResponse updateRoute(
+            UUID id,
+            UpdateRouteRequest request) {
 
         Route route = repository.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Route not found : " + id));
+                        new ResourceNotFoundException(
+                                "Route not found : " + id));
 
         route.setRouteName(request.getRouteName());
         route.setStartLocation(request.getStartLocation());
@@ -123,9 +142,13 @@ public class RouteServiceImpl implements RouteService {
         Route updatedRoute = repository.save(route);
 
         routeEventProducer.publishRouteEvent(
-                routeEventMapper.toRouteEvent(updatedRoute, EventType.ROUTE_UPDATED));
+                routeEventMapper.toRouteEvent(
+                        updatedRoute,
+                        EventType.ROUTE_UPDATED));
 
-        log.info("Route updated successfully : {}", updatedRoute.getId());
+        log.info(
+                "Route updated successfully : {}",
+                updatedRoute.getId());
 
         return mapper.toResponse(updatedRoute);
     }
@@ -135,15 +158,21 @@ public class RouteServiceImpl implements RouteService {
 
         Route route = repository.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Route not found : " + id));
+                        new ResourceNotFoundException(
+                                "Route not found : " + id));
 
         repository.delete(route);
 
         routeEventProducer.publishRouteEvent(
-                routeEventMapper.toRouteEvent(route, EventType.ROUTE_DELETED));
+                routeEventMapper.toRouteEvent(
+                        route,
+                        EventType.ROUTE_DELETED));
 
-        log.info("Route deleted successfully : {}", id);
+        log.info(
+                "Route deleted successfully : {}",
+                id);
     }
+
     private Pageable createPageable(
             int page,
             int size,
@@ -161,7 +190,6 @@ public class RouteServiceImpl implements RouteService {
         return PageRequest.of(
                 page,
                 size,
-                Sort.by(direction, property)
-        );
+                Sort.by(direction, property));
     }
 }

@@ -18,7 +18,6 @@ import com.smartwaste.route.repository.AreaRepository;
 import com.smartwaste.route.repository.MunicipalCorporationRepository;
 import com.smartwaste.route.service.AreaService;
 
-
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -115,7 +114,8 @@ public class AreaServiceImpl implements AreaService {
                                 "Area not found: " + id));
 
         if (areaRepository.existsByAreaCodeAndIdNot(
-                request.getAreaCode(), id)) {
+                request.getAreaCode(),
+                id)) {
 
             throw new IllegalArgumentException(
                     "Area code already exists: "

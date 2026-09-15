@@ -20,8 +20,7 @@ public class SecurityConfig {
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {
 
-        JwtGrantedAuthoritiesConverter authoritiesConverter =
-                new JwtGrantedAuthoritiesConverter();
+        JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
 
         // WSO2 stores scopes in the "scope" claim
         authoritiesConverter.setAuthoritiesClaimName("scope");
@@ -29,8 +28,7 @@ public class SecurityConfig {
         // Creates authorities like SCOPE_driver.read
         authoritiesConverter.setAuthorityPrefix("SCOPE_");
 
-        JwtAuthenticationConverter jwtAuthenticationConverter =
-                new JwtAuthenticationConverter();
+        JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
 
         jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
 
