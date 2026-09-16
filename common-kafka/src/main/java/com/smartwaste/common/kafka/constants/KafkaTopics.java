@@ -26,5 +26,6 @@ public final class KafkaTopics {
 
 	public static final String GEOFENCE_TRANSITION_EVENTS_DLT = "geofence-transition-events-dlt";
 	public static final String ROUTE_GEOFENCE_EVENTS = "route-geofence-events";
-    
+	public static final String ROUTE_DEVIATION_EVENTS = "route-deviation-events";
+	public static final String ROUTE_POINT_EVENTS = "route-point-events";
 }

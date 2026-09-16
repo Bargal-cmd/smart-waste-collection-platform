@@ -17,9 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 @RequiredArgsConstructor
 public class RouteEventProducer {
-
-    private static final String REQUEST_ID_HEADER = "X-Request-ID";
-
+	private static final String CORRELATION_ID_HEADER = "correlationId";
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
     public void publishRouteEvent(RouteEvent event) {
@@ -33,9 +31,9 @@ public class RouteEventProducer {
                         KafkaTopics.ROUTE_EVENTS
                 )
                 .setHeader(
-                        REQUEST_ID_HEADER,
-                        requestId
-                )
+                	    CORRELATION_ID_HEADER,
+                	    requestId
+                	)
                 .build();
 
         kafkaTemplate.send(message);

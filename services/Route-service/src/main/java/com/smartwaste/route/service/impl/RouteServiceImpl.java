@@ -161,12 +161,13 @@ public class RouteServiceImpl implements RouteService {
                         new ResourceNotFoundException(
                                 "Route not found : " + id));
 
-        repository.delete(route);
-
+        // Publish event before deleting entity
         routeEventProducer.publishRouteEvent(
                 routeEventMapper.toRouteEvent(
                         route,
                         EventType.ROUTE_DELETED));
+
+        repository.delete(route);
 
         log.info(
                 "Route deleted successfully : {}",

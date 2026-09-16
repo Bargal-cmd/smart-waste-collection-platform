@@ -58,7 +58,7 @@ spring:
             - id: tracking-service
               uri: http://localhost:8086
               predicates:
-                - Path=/api/v1/tracking/**
+                - Path=/api/v1/tracking/**,/api/v1/route-history/**
               filters:
                 - RequestId
                 - CircuitBreaker=trackingServiceCircuitBreaker

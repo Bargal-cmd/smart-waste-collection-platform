@@ -16,6 +16,7 @@ import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.support.serializer.JsonDeserializer;
 
 import com.smartwaste.common.kafka.event.RouteEvent;
+import com.smartwaste.common.kafka.event.RoutePointEvent;
 import com.smartwaste.common.kafka.event.VehicleLocationEvent;
 import com.smartwaste.common.kafka.geofence.RouteGeofenceEvent;
 
@@ -286,4 +287,70 @@ public class KafkaConsumerConfig {
 
         return factory;
     }
+    
+    @Bean
+    public ConsumerFactory<String, RoutePointEvent>
+            routePointEventConsumerFactory() {
+
+        Map<String, Object> props = new HashMap<>();
+
+        props.put(
+                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
+                bootstrapServers
+        );
+
+        props.put(
+                ConsumerConfig.GROUP_ID_CONFIG,
+                "tracking-route-point"
+        );
+
+        props.put(
+                ConsumerConfig.AUTO_OFFSET_RESET_CONFIG,
+                "earliest"
+        );
+
+        props.put(
+                ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
+                StringDeserializer.class
+        );
+
+        props.put(
+                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
+                JsonDeserializer.class
+        );
+
+        props.put(
+                JsonDeserializer.TRUSTED_PACKAGES,
+                "com.smartwaste.common.kafka.event"
+        );
+
+        props.put(
+                JsonDeserializer.VALUE_DEFAULT_TYPE,
+                RoutePointEvent.class.getName()
+        );
+
+        props.put(
+                JsonDeserializer.USE_TYPE_INFO_HEADERS,
+                false
+        );
+
+        return new DefaultKafkaConsumerFactory<>(props);
+    }
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, RoutePointEvent>
+            routePointEventKafkaListenerContainerFactory(
+                    ConsumerFactory<String, RoutePointEvent>
+                            routePointEventConsumerFactory) {
+
+        var factory =
+                new ConcurrentKafkaListenerContainerFactory<
+                        String, RoutePointEvent>();
+
+        factory.setConsumerFactory(
+                routePointEventConsumerFactory
+        );
+
+        return factory;
+    }
+    
 }

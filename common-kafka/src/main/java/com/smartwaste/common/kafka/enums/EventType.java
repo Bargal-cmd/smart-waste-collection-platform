@@ -22,6 +22,11 @@ public enum EventType {
     ROUTE_CREATED,
     ROUTE_UPDATED,
     ROUTE_DELETED,
+    
+    ROUTE_POINT_CREATED,
+    ROUTE_POINT_DELETED,
+    
+    ROUTE_DEVIATION_DETECTED,
 
     // Vehicle Location
     LOCATION_UPDATED,
