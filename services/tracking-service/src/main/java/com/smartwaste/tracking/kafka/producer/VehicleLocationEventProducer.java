@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 public class VehicleLocationEventProducer {
 
     private static final String REQUEST_ID_HEADER = "X-Request-ID";
+    private final RouteDeviationEventProducer routeDeviationEventProducer;
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
 

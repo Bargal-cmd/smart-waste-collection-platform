@@ -18,4 +18,6 @@ public final class KafkaConsumerGroups {
     public static final String TRACKING_ROUTE_GEOFENCE ="tracking-route-geofence";
     
     public static final String TRACKING_ROUTE_POINT = "tracking-route-point";
+    
+    public static final String NOTIFICATION_ROUTE_DEVIATION = "notification-route-deviation";
 }

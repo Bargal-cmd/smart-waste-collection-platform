@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.smartwaste.common.kafka.event.AssignmentEvent;
 import com.smartwaste.common.kafka.event.DriverEvent;
+import com.smartwaste.common.kafka.event.RouteDeviationEvent;
 import com.smartwaste.common.kafka.event.RouteEvent;
 import com.smartwaste.common.kafka.event.VehicleEvent;
 import com.smartwaste.common.kafka.event.VehicleLocationEvent;
@@ -296,6 +297,78 @@ public void processGeofenceTransitionEvent(
             event.getVehicleId(),
             event.getGeofenceId(),
             event.getEventType()
+    );
+}
+@Transactional
+public void processRouteDeviationEvent(RouteDeviationEvent event) {
+
+    UUID eventId = event.getEventId();
+
+    if (eventId == null) {
+        throw new IllegalArgumentException(
+                "Route deviation eventId must not be null");
+    }
+
+    if (processedEventRepository.existsByEventId(eventId)) {
+
+        log.info(
+                "Duplicate Route Deviation Kafka event ignored: " +
+                "eventId={}, vehicleId={}, routeId={}",
+                eventId,
+                event.getVehicleId(),
+                event.getRouteId()
+        );
+
+        return;
+    }
+
+    Notification notification = Notification.builder()
+            .title("Route Deviation Detected")
+            .message(
+                    "Vehicle "
+                    + event.getVehicleId()
+                    + " deviated from route "
+                    + event.getRouteId()
+                    + " by "
+                    + String.format("%.2f", event.getDistanceFromRoute())
+                    + " meters."
+            )
+            .type(NotificationType.ROUTE)
+            .status(NotificationStatus.UNREAD)
+            .createdAt(LocalDateTime.now())
+            .build();
+
+    notificationRepository.save(notification);
+
+    try {
+
+        processedEventRepository.saveAndFlush(
+                ProcessedKafkaEvent.builder()
+                        .eventId(eventId)
+                        .processedAt(LocalDateTime.now())
+                        .build()
+        );
+
+    } catch (DataIntegrityViolationException ex) {
+
+        log.info(
+                "Duplicate Route Deviation Kafka event detected by " +
+                "database constraint: eventId={}, vehicleId={}, routeId={}",
+                eventId,
+                event.getVehicleId(),
+                event.getRouteId()
+        );
+
+        throw ex;
+    }
+
+    log.info(
+            "Route deviation notification created: " +
+            "eventId={}, vehicleId={}, routeId={}, distanceFromRoute={}m",
+            eventId,
+            event.getVehicleId(),
+            event.getRouteId(),
+            event.getDistanceFromRoute()
     );
 }
 }

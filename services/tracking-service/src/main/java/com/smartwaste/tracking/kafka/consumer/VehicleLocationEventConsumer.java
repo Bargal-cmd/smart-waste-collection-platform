@@ -78,15 +78,14 @@ public class VehicleLocationEventConsumer {
             /*
              * Resolve assigned route
              */
-            RouteData route =
-                    routeCache.getByVehicleId(
-                            event.getVehicleId()
-                    );
-
+       
             /*
              * Save vehicle route history
              * + Route deviation detection
              */
+            RouteData route =
+                    routeCache.getByVehicleId(event.getVehicleId());
+
             if (route != null) {
 
                 VehicleRouteHistory history =
@@ -110,9 +109,6 @@ public class VehicleLocationEventConsumer {
                         event.getLongitude()
                 );
 
-                /*
-                 * Route deviation detection
-                 */
                 double distanceFromRoute =
                         routeDeviationDetector.calculateMinimumDistance(
                                 route.getRouteId(),
@@ -123,59 +119,77 @@ public class VehicleLocationEventConsumer {
                 double deviationThreshold =
                         routeDeviationDetector.getDeviationThresholdMeters();
 
-                boolean deviated =
-                        distanceFromRoute > deviationThreshold;
+                if (distanceFromRoute != Double.MAX_VALUE) {
 
-                if (deviated) {
+                    boolean deviationStarted =
+                            routeDeviationDetector.hasDeviationStarted(
+                                    event.getVehicleId(),
+                                    route.getRouteId(),
+                                    distanceFromRoute
+                            );
+
+                    if (deviationStarted) {
+
+                        log.warn(
+                                "ROUTE DEVIATION DETECTED: vehicleId={}, routeId={}, " +
+                                "latitude={}, longitude={}, distanceFromRoute={}m, threshold={}m",
+                                event.getVehicleId(),
+                                route.getRouteId(),
+                                event.getLatitude(),
+                                event.getLongitude(),
+                                distanceFromRoute,
+                                deviationThreshold
+                        );
+
+                        RouteDeviationEvent deviationEvent =
+                                RouteDeviationEvent.builder()
+                                        .eventId(UUID.randomUUID())
+                                        .vehicleId(event.getVehicleId())
+                                        .routeId(route.getRouteId())
+                                        .latitude(event.getLatitude())
+                                        .longitude(event.getLongitude())
+                                        .distanceFromRoute(distanceFromRoute)
+                                        .deviationThreshold(deviationThreshold)
+                                        .eventType(
+                                                EventType.ROUTE_DEVIATION_DETECTED
+                                        )
+                                        .eventTime(
+                                                event.getEventTime() != null
+                                                        ? event.getEventTime()
+                                                        : LocalDateTime.now()
+                                        )
+                                        .build();
+
+                        routeDeviationEventProducer.publish(
+                                deviationEvent
+                        );
+
+                        log.info(
+                                "Route deviation event published: vehicleId={}, routeId={}, distanceFromRoute={}m",
+                                event.getVehicleId(),
+                                route.getRouteId(),
+                                distanceFromRoute
+                        );
+                    }
+
+                } else {
 
                     log.warn(
-                            "ROUTE DEVIATION DETECTED: vehicleId={}, routeId={}, latitude={}, longitude={}, distanceFromRoute={}m, threshold={}m",
-                            event.getVehicleId(),
-                            route.getRouteId(),
-                            event.getLatitude(),
-                            event.getLongitude(),
-                            distanceFromRoute,
-                            deviationThreshold
-                    );
-
-                    RouteDeviationEvent deviationEvent =
-                            RouteDeviationEvent.builder()
-                                    .eventId(UUID.randomUUID())
-                                    .vehicleId(event.getVehicleId())
-                                    .routeId(route.getRouteId())
-                                    .latitude(event.getLatitude())
-                                    .longitude(event.getLongitude())
-                                    .distanceFromRoute(distanceFromRoute)
-                                    .deviationThreshold(deviationThreshold)
-                                    .eventType(EventType.ROUTE_DEVIATION_DETECTED)
-                                    .eventTime(
-                                            event.getEventTime() != null
-                                                    ? event.getEventTime()
-                                                    : LocalDateTime.now()
-                                    )
-                                    .build();
-
-                    routeDeviationEventProducer.publish(deviationEvent);
-
-                    log.info(
-                            "Route deviation event published: vehicleId={}, routeId={}, distanceFromRoute={}m",
-                            event.getVehicleId(),
-                            route.getRouteId(),
-                            distanceFromRoute
+                            "Skipping route deviation detection: " +
+                            "route points unavailable: routeId={}",
+                            route.getRouteId()
                     );
                 }
 
             } else {
 
                 log.warn(
-                        "Cannot save route history: no route assigned to vehicle: vehicleId={}",
+                        "Cannot process route tracking: " +
+                        "no route assigned to vehicle: vehicleId={}",
                         event.getVehicleId()
                 );
             }
 
-            /*
-             * Geofence detection
-             */
             geofenceDetector.detect(
                     event.getVehicleId(),
                     event.getLatitude(),

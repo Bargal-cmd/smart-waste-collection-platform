@@ -1,7 +1,9 @@
 package com.smartwaste.tracking.route.detector;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.stereotype.Component;
 
@@ -23,6 +25,9 @@ public class RouteDeviationDetector {
     private static final double DEVIATION_THRESHOLD_METERS = 100.0;
 
     private final RoutePointCache routePointCache;
+    
+    private final Map<VehicleRouteKey, RouteDeviationState> routeStates =
+            new ConcurrentHashMap<>();
 
     /**
      * Checks whether the vehicle has deviated
@@ -46,10 +51,16 @@ public class RouteDeviationDetector {
                 );
 
         /*
-         * Route cannot be checked when there are
-         * fewer than two route points.
+         * Route deviation cannot be calculated
+         * when fewer than two route points exist.
          */
         if (minimumDistance == Double.MAX_VALUE) {
+
+            log.warn(
+                    "Skipping route deviation check: insufficient route points: routeId={}",
+                    routeId
+            );
+
             return false;
         }
 
@@ -68,7 +79,6 @@ public class RouteDeviationDetector {
 
         return deviated;
     }
-
     /**
      * Calculates the minimum distance between the
      * vehicle GPS position and the planned route.
@@ -257,5 +267,63 @@ public class RouteDeviationDetector {
      */
     public double getDeviationThresholdMeters() {
         return DEVIATION_THRESHOLD_METERS;
+    }
+    
+    public boolean hasDeviationStarted(
+            UUID vehicleId,
+            UUID routeId,
+            double distanceFromRoute) {
+
+        VehicleRouteKey key =
+                new VehicleRouteKey(vehicleId, routeId);
+
+        boolean currentlyDeviated =
+                distanceFromRoute > DEVIATION_THRESHOLD_METERS;
+
+        RouteDeviationState previousState =
+                routeStates.getOrDefault(
+                        key,
+                        RouteDeviationState.ON_ROUTE
+                );
+
+        if (currentlyDeviated) {
+
+            if (previousState == RouteDeviationState.ON_ROUTE) {
+
+                routeStates.put(
+                        key,
+                        RouteDeviationState.DEVIATED
+                );
+
+                log.warn(
+                        "Vehicle deviation started: vehicleId={}, routeId={}, distance={}m, threshold={}m",
+                        vehicleId,
+                        routeId,
+                        distanceFromRoute,
+                        DEVIATION_THRESHOLD_METERS
+                );
+
+                return true;
+            }
+
+            return false;
+        }
+
+        if (previousState == RouteDeviationState.DEVIATED) {
+
+            routeStates.put(
+                    key,
+                    RouteDeviationState.ON_ROUTE
+            );
+
+            log.info(
+                    "Vehicle returned to route: vehicleId={}, routeId={}, distance={}m",
+                    vehicleId,
+                    routeId,
+                    distanceFromRoute
+            );
+        }
+
+        return false;
     }
 }

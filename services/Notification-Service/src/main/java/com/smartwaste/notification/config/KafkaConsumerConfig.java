@@ -23,6 +23,8 @@ import org.springframework.kafka.support.serializer.JsonDeserializer;
 
 import org.springframework.util.backoff.FixedBackOff;
 
+import com.smartwaste.common.kafka.constants.KafkaConsumerGroups;
+import com.smartwaste.common.kafka.event.RouteDeviationEvent;
 import com.smartwaste.common.kafka.geofence.GeofenceTransitionEvent;
 
 @Configuration
@@ -335,6 +337,71 @@ public ConsumerFactory<String, GeofenceTransitionEvent>
 
         factory.setCommonErrorHandler(
                 dltErrorHandler
+        );
+
+        return factory;
+    }
+    
+    @Bean
+    public ConsumerFactory<String, RouteDeviationEvent>
+            routeDeviationEventConsumerFactory() {
+
+        Map<String, Object> props = new HashMap<>();
+
+        props.put(
+                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
+                bootstrapServers
+        );
+
+        props.put(
+                ConsumerConfig.GROUP_ID_CONFIG,
+                KafkaConsumerGroups.NOTIFICATION_ROUTE_DEVIATION
+        );
+
+        props.put(
+                ConsumerConfig.AUTO_OFFSET_RESET_CONFIG,
+                "earliest"
+        );
+
+        props.put(
+                ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
+                StringDeserializer.class
+        );
+
+        props.put(
+                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
+                JsonDeserializer.class
+        );
+
+        props.put(
+                JsonDeserializer.TRUSTED_PACKAGES,
+                "com.smartwaste.common.kafka.event"
+        );
+
+        props.put(
+                JsonDeserializer.VALUE_DEFAULT_TYPE,
+                RouteDeviationEvent.class.getName()
+        );
+
+        props.put(
+                JsonDeserializer.USE_TYPE_INFO_HEADERS,
+                false
+        );
+
+        return new DefaultKafkaConsumerFactory<>(props);
+    }
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, RouteDeviationEvent>
+            routeDeviationKafkaListenerContainerFactory(
+                    ConsumerFactory<String, RouteDeviationEvent>
+                            routeDeviationEventConsumerFactory) {
+
+        ConcurrentKafkaListenerContainerFactory<String, RouteDeviationEvent>
+                factory =
+                new ConcurrentKafkaListenerContainerFactory<>();
+
+        factory.setConsumerFactory(
+                routeDeviationEventConsumerFactory
         );
 
         return factory;
